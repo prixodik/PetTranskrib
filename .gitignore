@@ -6,9 +6,6 @@ dist/
 .output/
 coverage/
 
-# Local LLM bridge (agent-bridge provider)
-.llm-bridge/
-
 # Vercel
 .vercel/
 

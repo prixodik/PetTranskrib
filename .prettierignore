@@ -1,0 +1,7 @@
+dist
+node_modules
+coverage
+openspec
+.agents
+.claude
+package-lock.json

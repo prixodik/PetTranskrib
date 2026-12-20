@@ -1,13 +1,57 @@
 {
-  "name": "pettranskrib",
-  "version": "0.0.0",
+  "name": "protocolist",
+  "version": "0.1.0",
   "private": true,
+  "description": "Протоколист: резюме и задачи из расшифровки разговора",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc -b",
+    "lint": "eslint .",
+    "lint:styles": "stylelint \"src/**/*.{vue,scss}\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm run lint && npm run lint:styles && npm run test",
     "spec:list": "openspec list",
     "spec:validate": "openspec validate --all --strict"
   },
   "devDependencies": {
-    "@fission-ai/openspec": "2.4.1"
+    "@fission-ai/openspec": "2.4.1",
+    "@types/node": "^24.19.5",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "@vue/test-utils": "^2.6.0",
+    "@vue/tsconfig": "^0.9.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
+    "jsdom": "^31.3.0",
+    "postcss-html": "^2.0.1",
+    "postcss-resolve-nested-selector": "^0.1.6",
+    "postcss-selector-parser": "^7.2.1",
+    "prettier": "^3.10.3",
+    "sass": "^1.109.0",
+    "stylelint": "^18.2.0",
+    "stylelint-config-recommended-vue": "^2.0.0",
+    "stylelint-config-standard-scss": "^18.0.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.3"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "reka-ui": "^2.12.0",
+    "vue": "^3.5.48",
+    "zod": "^4.6.7"
   }
 }

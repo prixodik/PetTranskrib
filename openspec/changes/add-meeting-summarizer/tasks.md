@@ -2,10 +2,10 @@
 
 ## 1. Каркас проекта
 
-- [ ] 1.1 Создать проект Vite + Vue 3 + TypeScript (`src/`), каталоги `api/` (функция Vercel), `server/` (серверная логика), `shared/` (общие схемы и лимиты); проверить, что `npm run dev` открывает пустую страницу «Протоколист»
-- [ ] 1.2 Подключить ESLint + Prettier, `vue-tsc`, Stylelint с правилом BEM (`selector-class-pattern`) и Sass; проверить, что `npm run lint`, `npm run typecheck` и `npm run lint:styles` проходят, а класс не по BEM даёт ошибку Stylelint
-- [ ] 1.3 Подключить Vitest и `@vue/test-utils`; проверить, что `npm test` запускает пример-тест
-- [ ] 1.4 Добавить `vercel.json` (сборка SPA + функция `api/summarize.ts`, `maxDuration`) и `.env.example` только с именами переменных без значений; проверить сборку `npm run build`
+- [x] 1.1 Создать проект Vite + Vue 3 + TypeScript (`src/`), каталоги `api/` (функция Vercel), `server/` (серверная логика), `shared/` (общие схемы и лимиты); проверить, что `npm run dev` открывает пустую страницу «Протоколист»
+- [x] 1.2 Подключить ESLint + Prettier, `vue-tsc`, Stylelint с правилом BEM (`selector-class-pattern`) и Sass; проверить, что `npm run lint`, `npm run typecheck` и `npm run lint:styles` проходят, а класс не по BEM даёт ошибку Stylelint
+- [x] 1.3 Подключить Vitest и `@vue/test-utils`; проверить, что `npm test` запускает пример-тест
+- [x] 1.4 Добавить `vercel.json` (сборка SPA + функция `api/summarize.ts`, `maxDuration`) и `.env.example` только с именами переменных без значений; проверить сборку `npm run build`
 
 ## 2. Общие схемы и лимиты (`shared/`)
 
