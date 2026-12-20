@@ -61,6 +61,7 @@ watch(screen, async (next) => {
             :max-chars="s.maxChars"
             :over-limit="s.overLimit.value"
             :empty-hint="s.emptyHint.value"
+            :input-issue="s.inputIssue.value"
             :busy="s.busy.value"
             :retry-wait-sec="retryWaitSec"
             :example="sample"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue';
+import { computed, nextTick, ref, useId } from 'vue';
 
 import { ACCEPT_ATTR, readTranscriptFile } from '../lib/files';
 import { PhCalendarBlank, PhClipboardText, PhQuotes, PhSparkle, PhUploadSimple } from '@phosphor-icons/vue';
@@ -8,12 +8,16 @@ import AppButton from './AppButton.vue';
 import AppDialog from './AppDialog.vue';
 import AppEyebrow from './AppEyebrow.vue';
 import AppSticker from './AppSticker.vue';
+import { ERROR_MESSAGES } from '../../shared/messages';
+import type { TranscriptIssue } from '../../shared/transcriptCheck';
 
 const props = defineProps<{
   length: number;
   maxChars: number;
   overLimit: boolean;
   emptyHint: boolean;
+  /** Текст не похож на разговор: показываем подсказку вместо отправки. */
+  inputIssue?: TranscriptIssue | null;
   busy: boolean;
   retryWaitSec: number;
   example: string;
@@ -47,14 +51,15 @@ const submitLabel = computed(() =>
 
 defineExpose({ focus: () => textarea.value?.focus() });
 
-function onSubmit() {
-  if (text.value.trim() === '') {
-    // Подсказку показывает сценарий; здесь только встряхиваем поле и возвращаем фокус.
+async function onSubmit() {
+  emit('submit');
+  // Подсказку показывает сценарий; здесь только встряхиваем поле и возвращаем фокус.
+  await nextTick();
+  if (props.emptyHint || props.inputIssue) {
     shake.value = false;
     requestAnimationFrame(() => (shake.value = true));
     textarea.value?.focus();
   }
-  emit('submit');
 }
 
 function insertExample() {
@@ -160,7 +165,7 @@ function onDrop(e: DragEvent) {
           v-model="text"
           class="form__textarea"
           placeholder="Аня: Борис, проверишь форму на мобильных до среды?&#10;Борис: Да, возьму."
-          :aria-invalid="emptyHint || overLimit"
+          :aria-invalid="emptyHint || overLimit || !!inputIssue"
           :aria-describedby="`${ids.counter} ${ids.hint} ${ids.note}`"
           :disabled="busy"
         />
@@ -169,6 +174,20 @@ function onDrop(e: DragEvent) {
           <span :id="ids.counter" :class="['form__counter', { 'form__counter--over': overLimit }]">
             <span class="form__sr">Символов: </span>{{ counterLabel }}
           </span>
+        </div>
+        <div class="form__status" aria-live="polite">
+          <p v-if="emptyHint" :id="ids.hint" class="form__message form__message--error">
+            Вставьте расшифровку разговора: поле пустое.
+          </p>
+          <p v-else-if="inputIssue" :id="ids.hint" class="form__message form__message--error">
+            {{ ERROR_MESSAGES[inputIssue] }}
+          </p>
+          <p v-else-if="overLimit" :id="ids.hint" class="form__message form__message--error">
+            Текст длиннее {{ fmt(maxChars) }} символов. Сократите его, чтобы отправить.
+          </p>
+          <p v-if="note" :id="ids.note" :class="['form__message', { 'form__message--error': note.bad }]">
+            {{ note.text }}
+          </p>
         </div>
         <div v-if="dragging" class="form__drop" aria-hidden="true">Отпустите, чтобы загрузить</div>
       </div>
@@ -194,18 +213,6 @@ function onDrop(e: DragEvent) {
         </AppButton>
       </div>
     </form>
-
-    <div class="form__status" aria-live="polite">
-      <p v-if="emptyHint" :id="ids.hint" class="form__message form__message--error">
-        Вставьте расшифровку разговора: поле пустое.
-      </p>
-      <p v-else-if="overLimit" :id="ids.hint" class="form__message form__message--error">
-        Текст длиннее {{ fmt(maxChars) }} символов. Сократите его, чтобы отправить.
-      </p>
-      <p v-if="note" :id="ids.note" :class="['form__message', { 'form__message--error': note.bad }]">
-        {{ note.text }}
-      </p>
-    </div>
 
     <AppDialog
       v-model:open="confirmOpen"
@@ -467,11 +474,11 @@ function onDrop(e: DragEvent) {
   }
 
   &__status {
-    min-height: var(--space-6);
+    padding: 0 var(--space-1);
   }
 
   &__message {
-    margin: var(--space-3) 0 0;
+    margin: var(--space-2) 0 0;
     color: var(--color-text-secondary);
     font-size: var(--text-sm);
 

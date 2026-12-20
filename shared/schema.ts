@@ -109,6 +109,8 @@ export const ERROR_CODES = [
   'invalid_input',
   'empty_text',
   'too_long',
+  'too_short',
+  'not_conversation',
   'method_not_allowed',
   'rate_limited',
   'budget_exhausted',

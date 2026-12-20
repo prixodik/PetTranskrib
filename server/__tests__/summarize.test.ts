@@ -24,6 +24,9 @@ function post(body: unknown, headers: Record<string, string> = {}) {
   });
 }
 
+/** Текст, который проходит проверку «похоже на разговор». */
+const VALID = 'Аня подготовит макет, Борис проверит форму.';
+
 describe('POST /api/summarize', () => {
   it('пример из задания: у задач Ани и Бориса нет срока', async () => {
     const { handle } = setup();
@@ -103,17 +106,29 @@ describe('POST /api/summarize', () => {
     [FAKE_MARKERS.timeout, 504, 'timeout'],
   ])('ошибка провайдера %s даёт %i без технических деталей', async (marker, status, code) => {
     const { handle } = setup();
-    const res = await handle(post({ text: `текст ${marker}` }));
+    const res = await handle(post({ text: `${VALID} ${marker}` }));
     expect(res.status).toBe(status);
     const body = await res.json();
     expect(body.error.code).toBe(code);
     expect(body.error.message).not.toMatch(/fake|anthropic|stack/i);
   });
 
+  it.each([
+    ['ываа', 'too_short'],
+    ['ываа ываа ываа ываа ываа ываа ываа', 'not_conversation'],
+  ])('«%s» отклоняется с 422 %s без вызова LLM и без списания бюджета', async (text, code) => {
+    const provider: LlmProvider = { name: 'spy', summarize: vi.fn() };
+    const { handle } = setup({}, provider);
+    const res = await handle(post({ text }));
+    expect(res.status).toBe(422);
+    expect((await res.json()).error.code).toBe(code);
+    expect(provider.summarize).not.toHaveBeenCalled();
+  });
+
   it('500 internal_error при неожиданной ошибке', async () => {
     const provider: LlmProvider = { name: 'broken', summarize: () => Promise.reject(new TypeError('boom')) };
     const { handle } = setup({}, provider);
-    const res = await handle(post({ text: 'x' }));
+    const res = await handle(post({ text: VALID }));
     expect(res.status).toBe(500);
     expect(JSON.stringify(await res.json())).not.toMatch(/boom/);
   });
@@ -203,7 +218,9 @@ describe('toResult', () => {
   });
   it('заголовок: без точки в конце и не длиннее 80 символов', () => {
     const base = { summary: [], tasks: [] };
-    expect(toResult('x', null, { ...base, headline: '  Релиз в пятницу. ' }).headline).toBe('Релиз в пятницу');
+    expect(toResult('x', null, { ...base, headline: '  Релиз в пятницу. ' }).headline).toBe(
+      'Релиз в пятницу',
+    );
     expect(toResult('x', null, { ...base, headline: 'а'.repeat(120) }).headline).toHaveLength(80);
   });
 });

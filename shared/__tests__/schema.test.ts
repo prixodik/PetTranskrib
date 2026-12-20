@@ -52,8 +52,11 @@ describe('ModelOutput', () => {
     delete noQuote.sourceQuote;
     expect(ModelOutput.safeParse({ headline: 'x', summary: [], tasks: [noQuote] }).success).toBe(false);
     expect(
-      ModelOutput.safeParse({ headline: 'x', summary: [], tasks: [{ ...task, dueResolution: { kind: 'someday' } }] })
-        .success,
+      ModelOutput.safeParse({
+        headline: 'x',
+        summary: [],
+        tasks: [{ ...task, dueResolution: { kind: 'someday' } }],
+      }).success,
     ).toBe(false);
   });
 });

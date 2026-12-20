@@ -60,6 +60,18 @@ describe('App: сценарий экранов', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('«ываа»: подсказка у поля, запрос не уходит, текст остаётся', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const w = await mountApp();
+    await w.find('textarea').setValue('ываа');
+    await w.find('form').trigger('submit');
+    await flushPromises();
+    expect(w.text()).toContain('Слишком мало текста: нужно больше 5 слов.');
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect((w.find('textarea').element as HTMLTextAreaElement).value).toBe('ываа');
+  });
+
   it('form → loading → result → «Изменить текст» сохраняет текст', async () => {
     let resolve!: (r: Response) => void;
     vi.stubGlobal(
@@ -67,7 +79,7 @@ describe('App: сценарий экранов', () => {
       vi.fn(() => new Promise<Response>((r) => (resolve = r))),
     );
     const w = await mountApp();
-    await w.find('textarea').setValue('Аня подготовит макет.');
+    await w.find('textarea').setValue('Аня подготовит макет, Борис проверит форму.');
     await w.find('form').trigger('submit');
     await flushPromises();
     expect(w.find('.loading').exists()).toBe(true);
@@ -82,7 +94,9 @@ describe('App: сценарий экранов', () => {
       .find((b) => b.text() === 'Изменить текст')!
       .trigger('click');
     await flushPromises();
-    expect((w.find('textarea').element as HTMLTextAreaElement).value).toBe('Аня подготовит макет.');
+    expect((w.find('textarea').element as HTMLTextAreaElement).value).toBe(
+      'Аня подготовит макет, Борис проверит форму.',
+    );
   });
 
   it('ошибка сервера: окно с «Повторить», текст сохранён', async () => {
@@ -96,7 +110,7 @@ describe('App: сценарий экранов', () => {
       ),
     );
     const w = await mountApp();
-    await w.find('textarea').setValue('текст');
+    await w.find('textarea').setValue('Аня подготовит макет, Борис проверит форму.');
     await w.find('form').trigger('submit');
     await flushPromises();
     await new Promise((r) => setTimeout(r, 0));
@@ -106,6 +120,8 @@ describe('App: сценарий экранов', () => {
     expect([...document.querySelectorAll('button')].some((b) => b.textContent?.trim() === 'Повторить')).toBe(
       true,
     );
-    expect((w.find('textarea').element as HTMLTextAreaElement).value).toBe('текст');
+    expect((w.find('textarea').element as HTMLTextAreaElement).value).toBe(
+      'Аня подготовит макет, Борис проверит форму.',
+    );
   });
 });

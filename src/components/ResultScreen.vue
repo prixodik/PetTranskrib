@@ -23,6 +23,9 @@ import SourceDialog, { type SourceTarget } from './SourceDialog.vue';
 import TaskGroupCard from './TaskGroupCard.vue';
 import WeekBoard from './WeekBoard.vue';
 
+/** Модель вернула пустое резюме: вместо пустой карточки объясняем, почему пусто. */
+const NOTHING_TO_SUMMARIZE = 'Резюмировать нечего: в тексте не нашлось содержательных договорённостей.';
+
 const props = defineProps<{ result: SummarizeResult; sent: SummarizeRequest }>();
 const emit = defineEmits<{ edit: []; reset: []; notify: [message: string, bad?: boolean] }>();
 
@@ -107,7 +110,8 @@ async function copyGroup(group: TaskGroup) {
 
     <section class="result__summary" aria-label="Резюме">
       <AppSticker kind="badge" class="result__sticker" />
-      <ul class="summary">
+      <p v-if="result.summary.length === 0" class="result__nothing">{{ NOTHING_TO_SUMMARIZE }}</p>
+      <ul v-else class="summary">
         <li v-for="(point, i) in result.summary" :key="i" class="summary__item">
           {{ point.text
           }}<button
@@ -161,7 +165,11 @@ async function copyGroup(group: TaskGroup) {
       <WeekBoard :board="board" />
     </section>
 
-    <ExportSection :result="result" @notify="(m, bad) => emit('notify', m, bad)" />
+    <ExportSection
+      v-if="result.summary.length > 0 || result.tasks.length > 0"
+      :result="result"
+      @notify="(m, bad) => emit('notify', m, bad)"
+    />
 
     <SourceDialog v-model:open="sourceOpen" :text="sent.text" :target="target" />
   </section>
@@ -214,6 +222,12 @@ async function copyGroup(group: TaskGroup) {
     border-radius: var(--radius-lg);
     background: var(--color-surface);
     box-shadow: var(--shadow-card);
+  }
+
+  &__nothing {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-lg);
   }
 
   &__sticker {

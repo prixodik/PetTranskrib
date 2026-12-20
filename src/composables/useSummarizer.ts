@@ -1,7 +1,8 @@
-import { computed, onScopeDispose, ref, shallowRef } from 'vue';
+import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue';
 
 import { DEFAULT_MAX_INPUT_CHARS } from '../../shared/limits';
 import type { SummarizeRequest, SummarizeResult } from '../../shared/schema';
+import { checkTranscript, type TranscriptIssue } from '../../shared/transcriptCheck';
 import { messageFor, postSummarize, SummarizeError, type ClientErrorCode } from '../lib/api';
 
 export type Screen = 'intro' | 'form' | 'loading' | 'result';
@@ -30,6 +31,9 @@ export function useSummarizer({
   const text = ref('');
   const conversationDate = ref('');
   const emptyHint = ref(false);
+  /** Текст не прошёл проверку «похоже на разговор»: запрос не отправлен (решение 18). */
+  const inputIssue = ref<TranscriptIssue | null>(null);
+  watch(text, () => (inputIssue.value = null));
   const result = shallowRef<SummarizeResult | null>(null);
   /** Снимок отправленного: окно полного текста показывает именно его, а не текущее поле. */
   const sent = shallowRef<SummarizeRequest | null>(null);
@@ -78,6 +82,8 @@ export function useSummarizer({
     }
     if (overLimit.value) return false;
     emptyHint.value = false;
+    inputIssue.value = checkTranscript(text.value);
+    if (inputIssue.value) return false;
     void run({ text: text.value, conversationDate: conversationDate.value || null });
     return true;
   }
@@ -116,6 +122,7 @@ export function useSummarizer({
     sent.value = null;
     error.value = null;
     emptyHint.value = false;
+    inputIssue.value = null;
     screen.value = 'form';
   }
 
@@ -124,6 +131,7 @@ export function useSummarizer({
     text,
     conversationDate,
     emptyHint,
+    inputIssue,
     result,
     sent,
     error,

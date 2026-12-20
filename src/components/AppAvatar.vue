@@ -1,10 +1,15 @@
 <script setup lang="ts">
-/** Кружок с первой буквой имени; без имени — «?» на белом. */
-defineProps<{ name: string | null }>();
+import { computed } from 'vue';
+
+import { avatarTone } from '../lib/avatar';
+
+/** Кружок с первой буквой имени; цвет постоянен для имени (см. avatarTone); без имени — «?» на белом. */
+const props = defineProps<{ name: string | null }>();
+const tone = computed(() => (props.name ? avatarTone(props.name) : null));
 </script>
 
 <template>
-  <span :class="['avatar', { 'avatar--empty': !name }]" aria-hidden="true">{{
+  <span :class="['avatar', tone === null ? 'avatar--empty' : `avatar--tone-${tone}`]" aria-hidden="true">{{
     name ? name.charAt(0) : '?'
   }}</span>
 </template>
@@ -25,6 +30,32 @@ defineProps<{ name: string | null }>();
   font-size: var(--text-md);
   font-weight: 600;
   place-items: center;
+
+  // Тона из палитры проекта; контраст инициала ≥ 5,8:1 (docs/ui.md).
+  &--tone-1 {
+    background: var(--color-mandarin);
+    color: var(--color-ink);
+  }
+
+  &--tone-2 {
+    background: var(--color-mark-quote);
+    color: var(--color-ink);
+  }
+
+  &--tone-3 {
+    background: var(--color-mark-assignee);
+    color: var(--color-ink);
+  }
+
+  &--tone-4 {
+    background: var(--color-mark-due);
+    color: var(--color-ink);
+  }
+
+  &--tone-5 {
+    background: var(--color-teal);
+    color: var(--color-text-on-ink);
+  }
 
   &--empty {
     background: var(--color-surface);

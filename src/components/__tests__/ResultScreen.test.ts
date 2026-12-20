@@ -165,6 +165,13 @@ describe('ResultScreen', () => {
     });
   });
 
+  it('пустой результат: «Резюмировать нечего», секции «Забрать результат» нет', () => {
+    const w = mountResult({ ...RESULT, summary: [], tasks: [] });
+    expect(w.text()).toContain('Резюмировать нечего');
+    expect(w.find('.summary').exists()).toBe(false);
+    expect(w.find('.export').exists()).toBe(false);
+  });
+
   it('«Изменить текст» и «Новый разговор» испускают события', async () => {
     const w = mountResult();
     await button(w, 'Изменить текст').trigger('click');

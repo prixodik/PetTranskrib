@@ -1,3 +1,4 @@
+import { checkTranscript } from '../shared/transcriptCheck.js';
 import { ERROR_MESSAGES, rateLimitedMessage, tooLongMessage } from '../shared/messages.js';
 import { resolveDueDate } from '../shared/dueDate.js';
 import {
@@ -31,6 +32,8 @@ const STATUS: Record<ErrorCode, number> = {
   invalid_input: 400,
   empty_text: 400,
   too_long: 413,
+  too_short: 422,
+  not_conversation: 422,
   method_not_allowed: 405,
   rate_limited: 429,
   budget_exhausted: 503,
@@ -89,6 +92,9 @@ export function createSummarizeHandler(deps: HandlerDeps) {
     if (text.trim().length === 0) return errorResponse('empty_text');
     if (text.length > config.maxInputChars)
       return errorResponse('too_long', tooLongMessage(config.maxInputChars));
+    // Мусорный ввод отсекается до лимитов и бюджета: LLM не вызывается (решение 18).
+    const issue = checkTranscript(text);
+    if (issue) return errorResponse(issue);
 
     // 3. Лимиты. Бюджет списывается только для запросов, которые дойдут до LLM.
     const t = now();
