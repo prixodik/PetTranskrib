@@ -71,6 +71,9 @@ function mapSdkError(error: unknown): LlmError {
       cause: error,
     });
   }
+  // Нет ключа: SDK бросает CredentialsError (не APIError). Это ошибка настройки, а не недоступность модели.
+  if (error instanceof Anthropic.CredentialsError)
+    return new LlmError('config_error', 'anthropic credentials are not configured', { cause: error });
   if (error instanceof Anthropic.RateLimitError)
     return new LlmError('llm_unavailable', 'anthropic rate limited', { cause: error });
   if (error instanceof Anthropic.APIError)

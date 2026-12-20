@@ -29,9 +29,15 @@ type Env = Record<string, string | undefined>;
 /** Читает конфигурацию из переменных окружения. Ошибки настройки бросает как ConfigError. */
 export function readConfig(env: Env = process.env): ServerConfig {
   const isProduction = env.VERCEL_ENV === 'production';
-  const provider = parseProvider(env.LLM_PROVIDER, isProduction);
-  if (provider === 'agent-bridge' && isProduction) {
-    throw new ConfigError('LLM_PROVIDER=agent-bridge запрещён в продакшене');
+  // Любое окружение Vercel (production, preview, development) — не локальная машина: файлового моста там нет.
+  const onVercel = Boolean(env.VERCEL) || env.VERCEL_ENV !== undefined;
+  const provider = parseProvider(env.LLM_PROVIDER, onVercel);
+  if (provider === 'agent-bridge' && onVercel) {
+    throw new ConfigError('LLM_PROVIDER=agent-bridge запрещён на Vercel');
+  }
+  // Без ключа запрос не должен доходить до списания суточного бюджета.
+  if (provider === 'anthropic' && !env.ANTHROPIC_API_KEY?.trim() && !env.ANTHROPIC_AUTH_TOKEN?.trim()) {
+    throw new ConfigError('Для LLM_PROVIDER=anthropic не задан ANTHROPIC_API_KEY');
   }
   return {
     provider,
@@ -52,9 +58,9 @@ export function readConfig(env: Env = process.env): ServerConfig {
   };
 }
 
-function parseProvider(value: string | undefined, isProduction: boolean): LlmProviderName {
+function parseProvider(value: string | undefined, onVercel: boolean): LlmProviderName {
   const v = value?.trim();
-  if (!v) return isProduction ? 'anthropic' : 'agent-bridge';
+  if (!v) return onVercel ? 'anthropic' : 'agent-bridge';
   if (v === 'anthropic' || v === 'agent-bridge' || v === 'fake') return v;
   throw new ConfigError(`Неизвестный LLM_PROVIDER: ${v}`);
 }

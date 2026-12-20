@@ -14,9 +14,16 @@ describe('readConfig', () => {
       isProduction: false,
     });
   });
-  it('в продакшене по умолчанию anthropic, а agent-bridge запрещён', () => {
-    expect(readConfig({ VERCEL_ENV: 'production' }).provider).toBe('anthropic');
-    expect(() => readConfig({ VERCEL_ENV: 'production', LLM_PROVIDER: 'agent-bridge' })).toThrow(ConfigError);
+  it('на Vercel (production и preview) по умолчанию anthropic, а agent-bridge запрещён', () => {
+    for (const VERCEL_ENV of ['production', 'preview']) {
+      expect(readConfig({ VERCEL_ENV, ANTHROPIC_API_KEY: 'k' }).provider).toBe('anthropic');
+      expect(() => readConfig({ VERCEL_ENV, LLM_PROVIDER: 'agent-bridge' })).toThrow(ConfigError);
+    }
+  });
+  it('anthropic без ключа: ошибка настройки до обращения к модели и списания бюджета', () => {
+    expect(() => readConfig({ VERCEL_ENV: 'production' })).toThrow(/ANTHROPIC_API_KEY/);
+    expect(() => readConfig({ LLM_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: '  ' })).toThrow(ConfigError);
+    expect(readConfig({ LLM_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'k' }).provider).toBe('anthropic');
   });
   it('разбирает переопределения', () => {
     const c = readConfig({

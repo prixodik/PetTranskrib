@@ -9,7 +9,9 @@ const props = defineProps<{ board: WeekBoard }>();
 const note = computed((): string | null => {
   const parts: string[] = [];
   if (props.board.outside.length) {
-    parts.push(`${props.board.outside.map((t) => `«${t.title}»`).join(', ')} (срок на другой неделе)`);
+    parts.push(
+      `${props.board.outside.map((t) => `«${t.title}»`).join(', ')} (срок вне дней пн–пт этой недели)`,
+    );
   }
   if (props.board.undated.length) {
     parts.push(`${plural(props.board.undated.length, 'задача', 'задачи', 'задач')} без календарной даты`);

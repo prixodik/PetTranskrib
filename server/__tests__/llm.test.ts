@@ -169,4 +169,14 @@ describe('anthropic', () => {
     expect(err).toBeInstanceOf(LlmError);
     expect(err.code).toBe('timeout');
   });
+
+  it('нет ключа (CredentialsError) — это config_error, а не «модель недоступна»', async () => {
+    const parse = vi.fn().mockRejectedValue(new Anthropic.CredentialsError('no credentials'));
+    const client = { messages: { parse } } as unknown as Pick<Anthropic, 'messages'>;
+    const err = await createAnthropicProvider({ model: 'claude-haiku-5-5', client })
+      .summarize({ text: 'x', conversationDate: null })
+      .catch((e) => e);
+    expect(err).toBeInstanceOf(LlmError);
+    expect(err.code).toBe('config_error');
+  });
 });

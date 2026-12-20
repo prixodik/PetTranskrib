@@ -69,6 +69,8 @@ export function createAgentBridgeProvider(options: AgentBridgeOptions = {}): Llm
         throw new LlmError('timeout', `no bridge response within ${timeoutMs} ms`);
       } finally {
         await rm(requestPath, { force: true });
+        // Ответ тоже убираем: в нём содержимое обработанного разговора, в том числе опоздавший после таймаута.
+        await rm(responsePath, { force: true });
       }
     },
   };

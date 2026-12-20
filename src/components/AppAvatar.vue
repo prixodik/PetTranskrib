@@ -5,12 +5,17 @@ import { avatarTone } from '../lib/avatar';
 
 /** Кружок с первой буквой имени; цвет постоянен для имени (см. avatarTone); без имени — «?» на белом. */
 const props = defineProps<{ name: string | null }>();
+/** Первая буква по кодовой точке (имя с эмодзи не ломается), без пробелов в начале. */
+const initial = computed(() => {
+  const first = [...(props.name?.trim() ?? '')][0];
+  return first ? first.toLocaleUpperCase('ru-RU') : '?';
+});
 const tone = computed(() => (props.name ? avatarTone(props.name) : null));
 </script>
 
 <template>
   <span :class="['avatar', tone === null ? 'avatar--empty' : `avatar--tone-${tone}`]" aria-hidden="true">{{
-    name ? name.charAt(0) : '?'
+    initial
   }}</span>
 </template>
 

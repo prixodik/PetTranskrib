@@ -147,7 +147,7 @@ async function copyGroup(group: TaskGroup) {
       <div v-else class="result__groups">
         <TaskGroupCard
           v-for="(group, i) in groups"
-          :key="group.label"
+          :key="group.assignee ?? '__none__'"
           :group="group"
           :done="done"
           :style="{ animationDelay: `${i * 70}ms` }"
