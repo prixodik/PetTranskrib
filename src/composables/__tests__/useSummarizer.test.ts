@@ -5,7 +5,11 @@ import type { SummarizeRequest, SummarizeResult } from '../../../shared/schema';
 import { SummarizeError } from '../../lib/api';
 import { useSummarizer } from '../useSummarizer';
 
-const RESULT: SummarizeResult = { summary: [{ text: 'Резюме', source: null }], tasks: [] };
+const RESULT: SummarizeResult = {
+  headline: 'Заголовок',
+  summary: [{ text: 'Резюме', source: null }],
+  tasks: [],
+};
 
 function setup(request: (b: SummarizeRequest) => Promise<SummarizeResult>, maxChars = 100) {
   const scope = effectScope();
@@ -16,6 +20,17 @@ function setup(request: (b: SummarizeRequest) => Promise<SummarizeResult>, maxCh
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 describe('useSummarizer', () => {
+  it('начинается с первого экрана; «Попробовать» открывает форму, логотип возвращает', () => {
+    const { s } = setup(vi.fn());
+    expect(s.screen.value).toBe('intro');
+    s.start();
+    expect(s.screen.value).toBe('form');
+    s.setText('текст');
+    s.goIntro();
+    expect(s.screen.value).toBe('intro');
+    expect(s.text.value).toBe('текст');
+  });
+
   beforeEach(() => vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] }));
   afterEach(() => vi.useRealTimers());
 

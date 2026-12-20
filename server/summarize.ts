@@ -164,6 +164,10 @@ export function toResult(
 ): SummarizeResult {
   const norm = normalize(text);
   return {
+    headline: output.headline
+      .trim()
+      .replace(/[.。]+$/, '')
+      .slice(0, 80),
     summary: output.summary
       .filter((p) => p.text.trim())
       .slice(0, 5)

@@ -1,48 +1,44 @@
-// Дизайн-токены. Значения временные (из прототипа), финальный визуальный стиль ещё утверждается:
-// компоненты используют только эти переменные, поэтому смена стиля правит один файл.
+// Дизайн-токены по утверждённому холсту (палитра «Чернила и мандарин»).
+// Компоненты используют только эти переменные.
 :root {
-  --font-sans: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Montserrat Alternates', 'Inter', system-ui, sans-serif;
 
-  --color-bg: #f6f5f2;
+  --color-ink: #16202b;
+  --color-mandarin: #f2762e;
+  --color-bg: #f3f4f6;
+  --color-bg-dots: rgb(22 32 43 / 13%);
+  --color-backdrop-solid: #e4e7ec;
   --color-surface: #fff;
-  --color-surface-muted: #faf9f7;
-  --color-text: #16181d;
-  --color-text-secondary: #50545c;
-  --color-text-muted: #6a6e76; // 4.69:1 на фоне, 5.12:1 на белом
-  --color-border: #e4e1da;
-  --color-border-soft: #eceae4;
-  --color-border-strong: #8d8a83; // рамки полей ввода: ≥3:1 (WCAG 1.4.11)
-  --color-accent: #4b44c6;
-  --color-accent-hover: #352fa0;
-  --color-accent-soft: #eeedfd;
-  --color-primary: #16181d;
-  --color-on-primary: #fff;
-  --color-focus: #4b44c6;
+  --color-surface-muted: #f7f8fa;
+  --color-text: #16202b;
+  --color-text-secondary: #4a5565; // 6,87:1 на фоне
+  --color-text-muted: #5f6a7a; // 4,98:1 на фоне (в холсте #6B7686: 4,18, ниже AA)
+  --color-text-on-ink: #fff;
+  --color-text-on-ink-muted: #adb1b5; // белый 65 % на чернилах, 7,63:1
+  --color-border: rgb(22 32 43 / 10%);
+  --color-border-soft: rgb(22 32 43 / 8%);
+  --color-border-dashed: rgb(22 32 43 / 30%);
+  --color-border-on-ink: rgb(255 255 255 / 35%);
+  --color-focus: #16202b;
 
-  --color-mark-quote: #d9d5ff;
-  --color-mark-quote-text: #16181d;
-  --color-mark-assignee: #bdebd3;
-  --color-mark-assignee-text: #0f4b33;
-  --color-mark-due: #ffd9b8;
-  --color-mark-due-text: #7a3306;
+  --color-mark-quote: #ffe08a;
+  --color-mark-assignee: #bfe6e1;
+  --color-mark-due: #f6c5d0;
 
-  --color-chip-due-bg: #fff0e6;
-  --color-chip-due-text: #94400f;
-  --color-chip-miss-bg: #fff4e5;
-  --color-chip-miss-text: #7a3e06;
-  --color-danger-bg: #fcebe9;
-  --color-danger-text: #9a2018;
-  --color-success-bg: #e3f4ec;
-  --color-success-text: #1d6b4b;
-  --color-backdrop: rgb(22 24 29 / 32%);
+  --color-danger: #b3261e;
+  --color-danger-bg: #fdecea;
+  --color-backdrop: rgb(22 32 43 / 40%);
 
   --text-xs: 13px;
   --text-sm: 14px;
-  --text-md: 16px;
+  --text-md: 15px;
   --text-lg: 17px;
-  --text-xl: 21px;
-  --text-display: clamp(30px, 5vw, 44px);
-  --text-title: clamp(28px, 4.4vw, 40px);
+  --text-xl: 19px;
+  --text-h3: 22px;
+  --text-h2: 28px;
+  --text-title: clamp(30px, 4.6vw, 46px);
+  --text-display: clamp(34px, 5.6vw, 56px);
 
   --space-1: 4px;
   --space-2: 8px;
@@ -50,23 +46,26 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  --space-7: 48px;
-  --space-8: 72px;
+  --space-7: 44px;
+  --space-8: 56px;
 
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
-  --radius-xl: 24px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 28px;
   --radius-pill: 999px;
 
-  --shadow-card: 0 1px 2px rgb(22 24 29 / 4%), 0 12px 32px -12px rgb(22 24 29 / 12%);
-  --shadow-lift: 0 2px 4px rgb(22 24 29 / 6%), 0 18px 40px -14px rgb(22 24 29 / 22%);
-  --shadow-dialog: 0 24px 80px -20px rgb(22 24 29 / 35%);
+  --shadow-card: 0 1px 2px rgb(22 32 43 / 4%), 0 18px 40px -20px rgb(22 32 43 / 18%);
+  --shadow-dialog: 0 30px 80px -20px rgb(22 32 43 / 30%);
+  --shadow-hard-sm: 0 2px 0 var(--color-ink);
+  --shadow-hard: 0 3px 0 var(--color-ink);
+  --shadow-hard-accent: 0 4px 0 var(--color-mandarin);
+  --shadow-sticker: 5px 6px 0 var(--color-ink);
 
-  --width-page: 920px;
-  --width-form: 880px;
+  --width-page: 1088px;
+  --gutter: clamp(20px, 7.5vw, 96px);
 
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-pop: cubic-bezier(0.2, 0.9, 0.3, 1.15);
   --duration-fast: 150ms;
   --duration-base: 250ms;

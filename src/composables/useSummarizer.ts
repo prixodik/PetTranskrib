@@ -4,7 +4,7 @@ import { DEFAULT_MAX_INPUT_CHARS } from '../../shared/limits';
 import type { SummarizeRequest, SummarizeResult } from '../../shared/schema';
 import { messageFor, postSummarize, SummarizeError, type ClientErrorCode } from '../lib/api';
 
-export type Screen = 'form' | 'loading' | 'result';
+export type Screen = 'intro' | 'form' | 'loading' | 'result';
 
 export interface SummarizerError {
   code: ClientErrorCode;
@@ -26,7 +26,7 @@ export function useSummarizer({
   request = postSummarize,
   maxChars = DEFAULT_MAX_INPUT_CHARS,
 }: UseSummarizerOptions = {}) {
-  const screen = ref<Screen>('form');
+  const screen = ref<Screen>('intro');
   const text = ref('');
   const conversationDate = ref('');
   const emptyHint = ref(false);
@@ -95,6 +95,16 @@ export function useSummarizer({
     if (value.trim() !== '') emptyHint.value = false;
   }
 
+  /** «Попробовать» на первом экране. */
+  function start() {
+    screen.value = 'form';
+  }
+
+  /** Логотип: на первый экран; введённый текст сохраняется. */
+  function goIntro() {
+    if (!busy.value) screen.value = 'intro';
+  }
+
   function editText() {
     screen.value = 'form';
   }
@@ -126,6 +136,8 @@ export function useSummarizer({
     retry,
     dismissError,
     setText,
+    start,
+    goIntro,
     editText,
     newConversation,
   };

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { postSummarize, SummarizeError } from '../api';
 
-const ok = { summary: [{ text: 'Резюме', source: null }], tasks: [] };
+const ok = { headline: 'Заголовок', summary: [{ text: 'Резюме', source: null }], tasks: [] };
 
 function fakeFetch(status: number, body: unknown, headers: Record<string, string> = {}): typeof fetch {
   return async () => new Response(JSON.stringify(body), { status, headers });

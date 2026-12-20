@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PhLightning } from '@phosphor-icons/vue';
 import { computed } from 'vue';
 
 import type { SummarizerError } from '../composables/useSummarizer';
@@ -12,6 +13,9 @@ const TITLES: Partial<Record<SummarizerError['code'], string>> = {
   rate_limited: 'Слишком много запросов подряд',
   budget_exhausted: 'Лимит на сегодня исчерпан',
   too_long: 'Текст слишком длинный',
+  network: 'Сервис не ответил',
+  client_timeout: 'Сервис не ответил',
+  timeout: 'Сервис не ответил',
 };
 const title = computed(() => (props.error && TITLES[props.error.code]) || 'Не получилось обработать текст');
 // Повтор бессмысленен, если сервер не примет тот же текст или лимит суток исчерпан.
@@ -27,13 +31,15 @@ const open = computed({
 </script>
 
 <template>
-  <AppDialog v-model:open="open" :title="title" :description="error?.message">
-    <p class="error-note">Ваш текст сохранён, вставлять заново не нужно.</p>
+  <AppDialog v-model:open="open" :title="title" :description="error?.message" :icon="PhLightning">
+    <p class="error-note">Ваш текст сохранён, вводить его заново не нужно.</p>
     <template #actions>
-      <AppButton @click="emit('close')">Вернуться к тексту</AppButton>
-      <AppButton v-if="canRetry" variant="primary" :disabled="retryWaitSec > 0" @click="emit('retry')">
+      <AppButton v-if="canRetry" variant="primary" go :disabled="retryWaitSec > 0" @click="emit('retry')">
         {{ retryWaitSec > 0 ? `Повторить через ${retryWaitSec} с` : 'Повторить' }}
       </AppButton>
+      <AppButton variant="ghost" class="error-note__back" @click="emit('close')"
+        >Вернуться к тексту</AppButton
+      >
     </template>
   </AppDialog>
 </template>
@@ -41,10 +47,12 @@ const open = computed({
 <style lang="scss">
 .error-note {
   margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--color-success-bg);
-  color: var(--color-success-text);
-  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--text-md);
+  line-height: 1.6;
+
+  &__back {
+    min-height: 44px;
+  }
 }
 </style>

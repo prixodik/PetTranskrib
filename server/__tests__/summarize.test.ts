@@ -30,6 +30,7 @@ describe('POST /api/summarize', () => {
     const res = await handle(post({ text: TASK_TEXT }));
     expect(res.status).toBe(200);
     const data = SummarizeResult.parse(await res.json());
+    expect(data.headline).toBe('Первая версия в пятницу');
     expect(data.summary[0]?.text).toMatch(/пятницу/);
     expect(data.tasks.map((t) => [t.assignee, t.title, t.due])).toEqual([
       ['Аня', 'Подготовить макет', null],
@@ -122,6 +123,7 @@ describe('toResult', () => {
   const text =
     'Аня: Кирилл, подготовь, пожалуйста, отчёт до среды.\nКирилл: Хорошо.\nАня: И ещё кто-нибудь посмотрит логи.';
   const output: ModelOutput = {
+    headline: 'Заголовок',
     summary: [{ text: ' Обсудили отчёт. ', sourceQuote: 'подготовь, пожалуйста, отчёт' }],
     tasks: [
       {
@@ -179,6 +181,7 @@ describe('toResult', () => {
   it('исполнитель и срок сужаются до имени и формулировки, если модель процитировала целую фразу', () => {
     const text = 'Аня: Борис, проверишь форму на мобильных и поправишь вёрстку до среды? Борис: Да.';
     const res = toResult(text, '2026-12-21', {
+      headline: 'Заголовок',
       summary: [],
       tasks: [
         {
@@ -197,5 +200,10 @@ describe('toResult', () => {
     expect(slice(task.assigneeSpan)).toBe('Борис');
     expect(slice(task.dueSpan)).toBe('до среды');
     expect(task.dueDate).toBe('2026-12-23');
+  });
+  it('заголовок: без точки в конце и не длиннее 80 символов', () => {
+    const base = { summary: [], tasks: [] };
+    expect(toResult('x', null, { ...base, headline: '  Релиз в пятницу. ' }).headline).toBe('Релиз в пятницу');
+    expect(toResult('x', null, { ...base, headline: 'а'.repeat(120) }).headline).toHaveLength(80);
   });
 });

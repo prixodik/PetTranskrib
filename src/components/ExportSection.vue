@@ -1,9 +1,15 @@
 <script setup lang="ts">
+import { PhCopy, PhDownloadSimple, PhPackage } from '@phosphor-icons/vue';
+
 import type { SummarizeResult } from '../../shared/schema';
 import { exportFileName, toMarkdown } from '../lib/markdown';
+import AppButton from './AppButton.vue';
+import AppSticker from './AppSticker.vue';
 
 const props = defineProps<{ result: SummarizeResult }>();
 const emit = defineEmits<{ notify: [message: string, bad?: boolean] }>();
+
+const SOON = ['Jira', 'Notion', 'Telegram'];
 
 async function copy() {
   try {
@@ -31,100 +37,93 @@ function download() {
 
 <template>
   <section class="export" aria-labelledby="export-title">
-    <h2 id="export-title" class="result__section-title">Забрать результат</h2>
-    <ul class="export__grid">
-      <li class="export__cell">
-        <button type="button" class="export__card" @click="copy">
-          <span class="export__name">Копировать</span>
-          <span class="export__hint">Текстом в буфер обмена</span>
-        </button>
-      </li>
-      <li class="export__cell">
-        <button type="button" class="export__card" @click="download">
-          <span class="export__name">Скачать .md</span>
-          <span class="export__hint">Файл для команды или вики</span>
-        </button>
-      </li>
-      <li class="export__cell">
-        <div class="export__card export__card--soon" aria-disabled="true">
-          <span class="export__name">Отправить в Jira <span class="export__pill">Скоро</span></span>
-          <span class="export__hint">Задачи станут тикетами</span>
-        </div>
-      </li>
-      <li class="export__cell">
-        <div class="export__card export__card--soon" aria-disabled="true">
-          <span class="export__name">Другие сервисы <span class="export__pill">Скоро</span></span>
-          <span class="export__hint">Trello, Notion, YouTrack</span>
-        </div>
-      </li>
+    <AppSticker kind="confetti" class="export__sticker" />
+    <div class="export__head">
+      <span class="export__tile" aria-hidden="true"><PhPackage weight="duotone" :size="26" /></span>
+      <h2 id="export-title" class="export__title">Забрать результат</h2>
+    </div>
+    <div class="export__actions">
+      <AppButton variant="accent" :icon="PhCopy" @click="copy">Копировать всё</AppButton>
+      <AppButton variant="on-ink" :icon="PhDownloadSimple" @click="download">Скачать .md</AppButton>
+    </div>
+    <ul class="export__soon" aria-label="Скоро">
+      <li v-for="name in SOON" :key="name" class="export__pill" aria-disabled="true">{{ name }} · скоро</li>
     </ul>
   </section>
 </template>
 
 <style lang="scss">
 .export {
-  &__grid {
+  position: relative;
+  padding: 36px 40px;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--color-ink);
+  color: var(--color-text-on-ink);
+
+  &__sticker {
+    position: absolute;
+    right: 40px;
+    bottom: -14px;
+  }
+
+  &__head {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    margin-bottom: var(--space-5);
+  }
+
+  &__tile {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: var(--space-3);
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    background: var(--color-mandarin);
+    color: var(--color-ink);
+    place-items: center;
+  }
+
+  &__title {
     margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-h2);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  &__actions {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  &__soon {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: var(--space-5) 0 0;
     padding: 0;
     list-style: none;
   }
 
-  &__cell {
-    display: flex;
-  }
-
-  &__card {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: var(--space-1);
-    padding: var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-    text-align: left;
-    cursor: pointer;
-    transition:
-      transform var(--duration-fast) var(--ease-out),
-      box-shadow var(--duration-fast) var(--ease-out);
-
-    &:hover {
-      box-shadow: var(--shadow-lift);
-      transform: translateY(-2px);
-    }
-
-    &--soon {
-      border-style: dashed;
-      background: var(--color-surface-muted);
-      cursor: default;
-
-      &:hover {
-        box-shadow: none;
-        transform: none;
-      }
-    }
-  }
-
-  &__name {
-    font-weight: 600;
-  }
-
-  &__hint {
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
-  }
-
   &__pill {
-    margin-left: var(--space-1);
-    padding: 1px var(--space-2);
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1.5px dashed rgb(255 255 255 / 35%);
     border-radius: var(--radius-pill);
-    background: var(--color-border-soft);
-    color: var(--color-text-secondary);
-    font-size: 12px;
+    color: var(--color-text-on-ink-muted);
+    font-size: var(--text-sm);
     font-weight: 500;
+  }
+
+  @media (width <= 640px) {
+    padding: 28px 22px;
   }
 }
 </style>

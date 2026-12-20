@@ -21,6 +21,7 @@ export function createFakeProvider(): LlmProvider {
       if (text.includes(FAKE_MARKERS.timeout)) throw new LlmError('timeout', 'fake timeout');
       if (text.includes('Аня подготовит макет')) return TASK_EXAMPLE_OUTPUT;
       return {
+        headline: 'Обмен новостями',
         summary: [
           {
             text: 'Участники обменялись новостями, договорённостей о задачах нет.',
@@ -39,6 +40,7 @@ function firstWords(text: string): string {
 
 /** Эталонный ответ на пример из тестового задания. */
 export const TASK_EXAMPLE_OUTPUT: ModelOutput = {
+  headline: 'Первая версия в пятницу',
   summary: [
     {
       text: 'Команда договорилась выпустить первую версию в пятницу.',

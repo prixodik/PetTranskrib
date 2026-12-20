@@ -5,6 +5,7 @@ import { nextTick, ref, watch } from 'vue';
 import sample from './assets/sample-meeting.txt?raw';
 import AppHeader from './components/AppHeader.vue';
 import ErrorDialog from './components/ErrorDialog.vue';
+import IntroScreen from './components/IntroScreen.vue';
 import LoadingScreen from './components/LoadingScreen.vue';
 import ResultScreen from './components/ResultScreen.vue';
 import TranscriptForm from './components/TranscriptForm.vue';
@@ -21,6 +22,17 @@ function notify(message: string, bad = false) {
   toast.value = { message, bad, key: Date.now() };
 }
 
+const form = ref<InstanceType<typeof TranscriptForm> | null>(null);
+
+/** Форма появляется после ухода первого экрана (mode="out-in"), поэтому фокус ставится в onAfterEnter. */
+function onStart() {
+  s.start();
+}
+
+function onAfterEnter() {
+  if (screen.value === 'form') form.value?.focus();
+}
+
 function onRetry() {
   s.retry();
 }
@@ -35,11 +47,13 @@ watch(screen, async (next) => {
 <template>
   <ToastProvider :duration="2600" swipe-direction="down">
     <div class="app">
-      <AppHeader class="app__header" />
+      <AppHeader class="app__header" @home="s.goIntro" />
       <main class="app__main">
-        <Transition name="screen" mode="out-in">
+        <Transition name="screen" mode="out-in" @after-enter="onAfterEnter">
+          <IntroScreen v-if="screen === 'intro'" key="intro" @start="onStart" />
           <TranscriptForm
-            v-if="screen === 'form'"
+            v-else-if="screen === 'form'"
+            ref="form"
             key="form"
             v-model:text="text"
             v-model:date="conversationDate"
@@ -53,7 +67,7 @@ watch(screen, async (next) => {
             :example-date="EXAMPLE_DATE"
             @submit="s.submit"
           />
-          <LoadingScreen v-else-if="screen === 'loading'" key="loading" />
+          <LoadingScreen v-else-if="screen === 'loading'" key="loading" :text="sent?.text ?? text" />
           <ResultScreen
             v-else-if="result && sent"
             key="result"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PhX } from '@phosphor-icons/vue';
 import {
   DialogContent,
   DialogDescription,
@@ -7,6 +8,9 @@ import {
   DialogRoot,
   DialogTitle,
 } from 'reka-ui';
+import type { Component } from 'vue';
+
+import AppEyebrow from './AppEyebrow.vue';
 
 /** Общая оболочка окон: Reka UI отвечает за фокус, Esc, подложку и aria; вид задают BEM-классы. */
 withDefaults(
@@ -15,8 +19,20 @@ withDefaults(
     description?: string;
     size?: 'sm' | 'lg';
     closeLabel?: string;
+    /** Иконка в жёлтой плашке над заголовком (окно ошибки). */
+    icon?: Component;
+    /** Надпись-«бровь» над заголовком (окно источника). */
+    eyebrow?: string;
+    eyebrowIcon?: Component;
   }>(),
-  { description: undefined, size: 'sm', closeLabel: 'Закрыть' },
+  {
+    description: undefined,
+    size: 'sm',
+    closeLabel: 'Закрыть',
+    icon: undefined,
+    eyebrow: undefined,
+    eyebrowIcon: undefined,
+  },
 );
 const open = defineModel<boolean>('open', { required: true });
 </script>
@@ -34,15 +50,17 @@ const open = defineModel<boolean>('open', { required: true });
         >
           <header class="dialog__header">
             <div class="dialog__heading">
+              <span v-if="icon" class="dialog__badge" aria-hidden="true">
+                <component :is="icon" weight="duotone" :size="28" />
+              </span>
+              <AppEyebrow v-if="eyebrow" :icon="eyebrowIcon">{{ eyebrow }}</AppEyebrow>
               <DialogTitle class="dialog__title">{{ title }}</DialogTitle>
               <DialogDescription v-if="description" class="dialog__description">{{
                 description
               }}</DialogDescription>
             </div>
             <button type="button" class="dialog__close" :aria-label="closeLabel" @click="open = false">
-              <svg class="dialog__close-icon" viewBox="0 0 20 20" aria-hidden="true">
-                <path d="M5 5l10 10M15 5L5 15" />
-              </svg>
+              <PhX class="dialog__close-icon" weight="duotone" aria-hidden="true" />
             </button>
           </header>
           <div class="dialog__body">
@@ -50,6 +68,9 @@ const open = defineModel<boolean>('open', { required: true });
           </div>
           <footer v-if="$slots.actions" class="dialog__actions">
             <slot name="actions" />
+          </footer>
+          <footer v-if="$slots.footer" class="dialog__footer">
+            <slot name="footer" />
           </footer>
         </DialogContent>
       </Transition>
@@ -67,19 +88,22 @@ const open = defineModel<boolean>('open', { required: true });
   flex-direction: column;
   width: calc(100vw - 2 * var(--space-4));
   max-height: calc(100dvh - 2 * var(--space-4));
-  padding: var(--space-5);
+  padding: clamp(24px, 4vw, 40px);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   background: var(--color-surface);
   box-shadow: var(--shadow-dialog);
   transform: translate(-50%, -50%);
 
   &--sm {
-    max-width: 480px;
+    max-width: 500px;
   }
 
   &--lg {
-    max-width: 720px;
-    height: 82dvh;
+    max-width: 800px;
+    height: min(82dvh, 680px);
+    padding: 0;
+    overflow: hidden;
   }
 
   &__backdrop {
@@ -97,16 +121,39 @@ const open = defineModel<boolean>('open', { required: true });
     justify-content: space-between;
   }
 
+  &--lg &__header {
+    padding: 28px 36px 18px;
+  }
+
+  &__badge {
+    display: grid;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 22px;
+    border-radius: 18px;
+    background: var(--color-mark-quote);
+    place-items: center;
+  }
+
   &__title {
     margin: 0;
-    font-size: var(--text-xl);
+    font-family: var(--font-display);
+    font-size: var(--text-h2);
     font-weight: 600;
-    line-height: 1.3;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  &--lg &__title {
+    margin-top: 14px;
+    font-size: 24px;
   }
 
   &__description {
-    margin: var(--space-2) 0 0;
+    margin: var(--space-3) 0 0;
     color: var(--color-text-secondary);
+    font-size: var(--text-md);
+    line-height: 1.6;
   }
 
   &__close {
@@ -116,23 +163,19 @@ const open = defineModel<boolean>('open', { required: true });
     justify-content: center;
     width: 44px;
     height: 44px;
-    border: 0;
+    border: 1.5px solid var(--color-border-dashed);
     border-radius: var(--radius-pill);
-    background: var(--color-surface-muted);
+    background: var(--color-surface);
     cursor: pointer;
 
     &:hover {
-      background: var(--color-border-soft);
+      border-color: var(--color-ink);
     }
   }
 
   &__close-icon {
     width: 18px;
     height: 18px;
-    fill: none;
-    stroke: currentcolor;
-    stroke-linecap: round;
-    stroke-width: 1.8;
   }
 
   &__body {
@@ -141,12 +184,20 @@ const open = defineModel<boolean>('open', { required: true });
     margin-top: var(--space-4);
   }
 
+  &--lg &__body {
+    margin: 0 36px;
+  }
+
   &__actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
-    justify-content: flex-end;
-    margin-top: var(--space-5);
+    align-items: center;
+    margin-top: 28px;
+  }
+
+  &__footer {
+    padding: var(--space-4) 36px 22px;
   }
 }
 

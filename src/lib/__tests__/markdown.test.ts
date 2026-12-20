@@ -8,6 +8,7 @@ const span = { start: 0, end: 5 };
 describe('toMarkdown', () => {
   it('резюме и задачи с исполнителем, сроком и датой; без ссылок на источник', () => {
     const result: SummarizeResult = {
+      headline: 'Заголовок',
       summary: [{ text: 'Релиз в пятницу.', source: span }],
       tasks: [
         {
@@ -41,7 +42,7 @@ describe('toMarkdown', () => {
     };
     expect(toMarkdown(result)).toBe(
       [
-        '# Итоги разговора',
+        '# Заголовок',
         '',
         '## Резюме',
         '',
@@ -49,19 +50,35 @@ describe('toMarkdown', () => {
         '',
         '## Задачи',
         '',
-        '1. Подготовить макет (ответственный: Аня)',
-        '2. Доделать загрузку (ответственный: Борис; срок: до четверга · чт, 24 декабря)',
-        '3. Обновить README',
+        '### Аня',
+        '',
+        '- Подготовить макет',
+        '',
+        '### Борис',
+        '',
+        '- Доделать загрузку (срок: до четверга · чт, 24 декабря)',
+        '',
+        '### Без исполнителя',
+        '',
+        '- Обновить README',
         '',
       ].join('\n'),
     );
   });
 
   it('сообщает, что задач не было', () => {
-    expect(toMarkdown({ summary: [{ text: 'Обсудили квартал.', source: null }], tasks: [] })).toContain(
-      NO_TASKS_TEXT,
-    );
+    expect(
+      toMarkdown({
+        headline: 'Заголовок',
+        summary: [{ text: 'Обсудили квартал.', source: null }],
+        tasks: [],
+      }),
+    ).toContain(NO_TASKS_TEXT);
   });
+});
+
+it('пустой заголовок заменяется на «Итоги разговора»', () => {
+  expect(toMarkdown({ headline: '', summary: [], tasks: [] })).toMatch(/^# Итоги разговора\n/);
 });
 
 describe('exportFileName', () => {

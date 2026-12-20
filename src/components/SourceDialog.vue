@@ -3,10 +3,13 @@ import { computed, nextTick, ref, watch } from 'vue';
 
 import { buildSegments, type Highlight, type HighlightKind } from '../../shared/highlight';
 import { isTextSpan, type SpanRef } from '../../shared/schema';
+import { PhQuotes, PhTextAlignLeft, PhUserCircle } from '@phosphor-icons/vue';
+
+import AppChip from './AppChip.vue';
 import AppDialog from './AppDialog.vue';
 
 export interface SourceTarget {
-  /** Подпись в заголовке: «Задача: …» или «Резюме: …»; null — режим «Полный текст». */
+  /** Заголовок окна: название задачи или пункт резюме; null — режим «Полный текст». */
   label: string | null;
   quote: SpanRef;
   assignee?: SpanRef;
@@ -16,7 +19,8 @@ export interface SourceTarget {
 const props = defineProps<{ text: string; target: SourceTarget | null }>();
 const open = defineModel<boolean>('open', { required: true });
 
-const LEGEND: Record<HighlightKind, string> = { quote: 'Цитата', assignee: 'Кому поручено', due: 'Срок' };
+const LEGEND: Record<HighlightKind, string> = { quote: 'Цитата', assignee: 'Кому', due: 'Срок' };
+const LEGEND_ICON = { quote: PhQuotes, assignee: PhUserCircle, due: undefined } as const;
 
 const highlights = computed<Highlight[]>(() => {
   const t = props.target;
@@ -30,7 +34,7 @@ const legend = computed(() => highlights.value.map((h) => ({ kind: h.kind, label
 const segments = computed(() => buildSegments(props.text, highlights.value));
 const quoteStart = computed(() => highlights.value[0]?.span.start ?? -1);
 const missing = computed(() => props.target?.label != null && highlights.value.length === 0);
-const title = computed(() => (props.target?.label ? 'Где это сказано' : 'Полный текст разговора'));
+const title = computed(() => props.target?.label ?? 'Полный текст разговора');
 
 const body = ref<HTMLElement | null>(null);
 watch(open, async (isOpen) => {
@@ -48,15 +52,14 @@ watch(open, async (isOpen) => {
 </script>
 
 <template>
-  <AppDialog v-model:open="open" :title="title" :description="target?.label ?? undefined" size="lg">
+  <AppDialog
+    v-model:open="open"
+    :title="title"
+    size="lg"
+    :eyebrow="target?.label ? 'Источник' : 'Расшифровка'"
+    :eyebrow-icon="target?.label ? PhQuotes : PhTextAlignLeft"
+  >
     <div class="source">
-      <ul v-if="legend.length" class="source__legend" aria-label="Обозначения">
-        <li v-for="item in legend" :key="item.kind" class="source__legend-item">
-          <span :class="['source__swatch', `source__swatch--${item.kind}`]" aria-hidden="true" />{{
-            item.label
-          }}
-        </li>
-      </ul>
       <p v-if="missing" class="source__miss" role="note">
         Этот фрагмент не удалось найти в тексте дословно: модель могла пересказать его своими словами. Ниже
         полный текст разговора.
@@ -75,6 +78,14 @@ watch(open, async (isOpen) => {
         </template>
       </div>
     </div>
+    <template v-if="legend.length" #footer>
+      <ul class="source__legend" aria-label="Подсветка">
+        <li class="source__legend-title" aria-hidden="true">Подсветка:</li>
+        <li v-for="item in legend" :key="item.kind" class="source__legend-item">
+          <AppChip :kind="item.kind" :icon="LEGEND_ICON[item.kind]">{{ item.label }}</AppChip>
+        </li>
+      </ul>
+    </template>
   </AppDialog>
 </template>
 
@@ -88,77 +99,53 @@ watch(open, async (isOpen) => {
   &__legend {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-4);
+    gap: 10px;
+    align-items: center;
     margin: 0;
     padding: 0;
-    color: var(--color-text-secondary);
-    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
     list-style: none;
-  }
-
-  &__legend-item {
-    display: inline-flex;
-    gap: var(--space-2);
-    align-items: center;
-  }
-
-  &__swatch {
-    width: 14px;
-    height: 14px;
-    border-radius: 4px;
-
-    &--quote {
-      background: var(--color-mark-quote);
-    }
-
-    &--assignee {
-      background: var(--color-mark-assignee);
-    }
-
-    &--due {
-      background: var(--color-mark-due);
-    }
   }
 
   &__miss {
     margin: 0;
     padding: var(--space-3) var(--space-4);
+    border: 1.5px dashed var(--color-border-dashed);
     border-radius: var(--radius-sm);
-    background: var(--color-chip-miss-bg);
-    color: var(--color-chip-miss-text);
+    color: var(--color-text-secondary);
     font-size: var(--text-sm);
   }
 
   &__text {
     flex: 1;
     min-height: 0;
-    padding: var(--space-4);
+    padding: 28px 32px;
     overflow-y: auto;
+    border: 1px solid var(--color-border-soft);
     border-radius: var(--radius-md);
     background: var(--color-surface-muted);
-    line-height: 1.7;
+    font-size: var(--text-lg);
+    line-height: 30px;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 
   &__mark {
-    padding: 2px 0;
-    border-radius: 4px;
-    font-weight: 600;
+    padding: 0 0.14em;
+    border-radius: 3px;
+    color: var(--color-ink);
 
     &--quote {
       background: var(--color-mark-quote);
-      color: var(--color-mark-quote-text);
     }
 
     &--assignee {
       background: var(--color-mark-assignee);
-      color: var(--color-mark-assignee-text);
     }
 
     &--due {
       background: var(--color-mark-due);
-      color: var(--color-mark-due-text);
     }
 
     &--hit {
@@ -169,7 +156,7 @@ watch(open, async (isOpen) => {
 
 @keyframes source-hit {
   30% {
-    box-shadow: 0 0 0 4px var(--color-mark-quote);
+    box-shadow: 0 0 0 4px var(--color-mandarin);
   }
 }
 </style>

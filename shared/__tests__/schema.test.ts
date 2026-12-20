@@ -25,7 +25,11 @@ describe('ModelOutput', () => {
     sourceQuote: 'Аня подготовит макет',
   };
   it('принимает корректный ответ', () => {
-    const r = ModelOutput.safeParse({ summary: [{ text: 'x', sourceQuote: 'y' }], tasks: [task] });
+    const r = ModelOutput.safeParse({
+      headline: 'Итог',
+      summary: [{ text: 'x', sourceQuote: 'y' }],
+      tasks: [task],
+    });
     expect(r.success).toBe(true);
   });
   it('принимает все виды dueResolution', () => {
@@ -36,16 +40,19 @@ describe('ModelOutput', () => {
       { kind: 'end_of', unit: 'month' },
     ];
     for (const dueResolution of kinds) {
-      expect(ModelOutput.safeParse({ summary: [], tasks: [{ ...task, dueResolution }] }).success).toBe(true);
+      expect(
+        ModelOutput.safeParse({ headline: 'Итог', summary: [], tasks: [{ ...task, dueResolution }] }).success,
+      ).toBe(true);
     }
   });
   it('отклоняет ответ без обязательных полей', () => {
     expect(ModelOutput.safeParse({ summary: [] }).success).toBe(false);
+    expect(ModelOutput.safeParse({ summary: [], tasks: [] }).success).toBe(false); // без заголовка
     const noQuote: Record<string, unknown> = { ...task };
     delete noQuote.sourceQuote;
-    expect(ModelOutput.safeParse({ summary: [], tasks: [noQuote] }).success).toBe(false);
+    expect(ModelOutput.safeParse({ headline: 'x', summary: [], tasks: [noQuote] }).success).toBe(false);
     expect(
-      ModelOutput.safeParse({ summary: [], tasks: [{ ...task, dueResolution: { kind: 'someday' } }] })
+      ModelOutput.safeParse({ headline: 'x', summary: [], tasks: [{ ...task, dueResolution: { kind: 'someday' } }] })
         .success,
     ).toBe(false);
   });
@@ -54,6 +61,7 @@ describe('ModelOutput', () => {
 describe('SummarizeResult и ApiError', () => {
   it('принимает позиции, notFound и null', () => {
     const r = SummarizeResult.safeParse({
+      headline: 'Итог',
       summary: [{ text: 'x', source: { start: 0, end: 3 } }],
       tasks: [
         {

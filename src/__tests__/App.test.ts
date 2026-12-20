@@ -10,6 +10,7 @@ afterEach(() => {
 });
 
 const RESULT = {
+  headline: 'Заголовок',
   summary: [{ text: 'Команда договорилась выпустить первую версию в пятницу.', source: null }],
   tasks: [
     {
@@ -24,11 +25,36 @@ const RESULT = {
   ],
 };
 
+async function mountApp() {
+  const w = mount(App, { attachTo: document.body });
+  await w
+    .findAll('button')
+    .find((b) => b.text() === 'Попробовать')!
+    .trigger('click');
+  await flushPromises();
+  return w;
+}
+
 describe('App: сценарий экранов', () => {
+  it('первый экран: «Попробовать» открывает форму, логотип возвращает на первый экран', async () => {
+    const w = mount(App, { attachTo: document.body });
+    expect(w.find('.intro').exists()).toBe(true);
+    expect(w.find('textarea').exists()).toBe(false);
+    await w
+      .findAll('button')
+      .find((b) => b.text() === 'Попробовать')!
+      .trigger('click');
+    await flushPromises();
+    expect(w.find('textarea').exists()).toBe(true);
+    await w.find('.header__logo').trigger('click');
+    await flushPromises();
+    expect(w.find('.intro').exists()).toBe(true);
+  });
+
   it('пустое поле: подсказка, запрос не уходит', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
-    const w = mount(App, { attachTo: document.body });
+    const w = await mountApp();
     await w.find('form').trigger('submit');
     expect(w.text()).toContain('поле пустое');
     expect(fetchMock).not.toHaveBeenCalled();
@@ -40,7 +66,7 @@ describe('App: сценарий экранов', () => {
       'fetch',
       vi.fn(() => new Promise<Response>((r) => (resolve = r))),
     );
-    const w = mount(App, { attachTo: document.body });
+    const w = await mountApp();
     await w.find('textarea').setValue('Аня подготовит макет.');
     await w.find('form').trigger('submit');
     await flushPromises();
@@ -69,7 +95,7 @@ describe('App: сценарий экранов', () => {
           }),
       ),
     );
-    const w = mount(App, { attachTo: document.body });
+    const w = await mountApp();
     await w.find('textarea').setValue('текст');
     await w.find('form').trigger('submit');
     await flushPromises();

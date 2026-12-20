@@ -60,6 +60,8 @@ export const ModelTask = z.object({
 });
 
 export const ModelOutput = z.object({
+  /** Заголовок разговора: суть итога в нескольких словах. */
+  headline: z.string(),
   summary: z.array(ModelSummaryPoint),
   tasks: z.array(ModelTask),
 });
@@ -94,6 +96,8 @@ export const Task = z.object({
 export type Task = z.infer<typeof Task>;
 
 export const SummarizeResult = z.object({
+  /** Может быть пустым: тогда интерфейс показывает «Итоги разговора». */
+  headline: z.string(),
   summary: z.array(SummaryPoint),
   tasks: z.array(Task),
 });
