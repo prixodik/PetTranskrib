@@ -110,6 +110,7 @@ async function copyGroup(group: TaskGroup) {
 
     <section class="result__summary" aria-label="Резюме">
       <AppSticker kind="badge" class="result__sticker" />
+      <span class="result__sticker-gap" aria-hidden="true" />
       <p v-if="result.summary.length === 0" class="result__nothing">{{ NOTHING_TO_SUMMARIZE }}</p>
       <ul v-else class="summary">
         <li v-for="(point, i) in result.summary" :key="i" class="summary__item">
@@ -224,6 +225,19 @@ async function copyGroup(group: TaskGroup) {
     box-shadow: var(--shadow-card);
   }
 
+  // Обтекание звезды: первые строки резюме огибают наклейку, остальные идут на всю ширину блока.
+  &__sticker-gap {
+    float: right;
+    width: 104px;
+    height: 56px;
+    margin-left: var(--space-2);
+
+    // Наклейки скрыты на узких экранах, место под них не резервируем.
+    @media (width <= 900px) {
+      display: none;
+    }
+  }
+
   &__nothing {
     margin: 0;
     color: var(--color-text-secondary);
@@ -296,18 +310,20 @@ async function copyGroup(group: TaskGroup) {
 }
 
 .summary {
-  display: grid;
-  gap: 14px;
-  max-width: 780px;
   margin: 0;
   padding: 0;
   list-style: none;
 
   &__item {
+    margin: 0 0 14px;
     color: var(--color-text-secondary);
-    font-size: 19px;
+    font-size: var(--text-lg);
     line-height: 1.65;
     text-wrap: pretty;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
   }
 
   &__link {
