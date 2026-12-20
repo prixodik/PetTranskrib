@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { Plugin, ViteDevServer } from 'vite';
+import { loadEnv, type Plugin, type ViteDevServer } from 'vite';
 
 /**
  * Локальная разработка без Vercel CLI: Vite отдаёт запросы `/api/summarize`
@@ -11,6 +11,10 @@ export function devApiPlugin(): Plugin {
     name: 'protocolist-dev-api',
     apply: 'serve',
     configureServer(server: ViteDevServer) {
+      // Серверные переменные из .env.local и т. п. (Vite сам кладёт их только в import.meta.env с префиксом VITE_).
+      // Переменные, уже заданные в окружении процесса, имеют приоритет.
+      const fileEnv = loadEnv(server.config.mode, server.config.envDir || server.config.root, '');
+      for (const [key, value] of Object.entries(fileEnv)) process.env[key] ??= value;
       server.middlewares.use('/api/summarize', (req, res, next) => {
         handle(server, req, res).catch(next);
       });
