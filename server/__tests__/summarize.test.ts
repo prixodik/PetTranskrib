@@ -4,7 +4,7 @@ import { MemoryCounterStore } from '../limits/counterStore.js';
 import { createFakeProvider, FAKE_MARKERS } from '../llm/fake.js';
 import type { LlmProvider } from '../llm/types.js';
 import { createSummarizeHandler, toResult } from '../summarize.js';
-import { isTextSpan, SummarizeResult, type ModelOutput } from '../../shared/schema.js';
+import { isTextSpan, SummarizeResult, type ModelOutput, type SpanRef } from '../../shared/schema.js';
 
 const TASK_TEXT =
   'Договорились выпустить первую версию в пятницу. Аня подготовит макет, Борис проверит форму.';
@@ -164,5 +164,38 @@ describe('toResult', () => {
 
   it('без даты разговора не считает дату', () => {
     expect(toResult(text, null, output).tasks[0]?.dueDate).toBeNull();
+  });
+  it('предел ожидания берётся у провайдера, если он задан (agent-bridge)', async () => {
+    const slow: LlmProvider = {
+      name: 'slow',
+      timeoutMs: 20,
+      summarize: (_input, signal) =>
+        new Promise((_resolve, reject) => signal?.addEventListener('abort', () => reject(signal.reason))),
+    };
+    const { handle } = setup({}, slow);
+    const res = await handle(post({ text: TASK_TEXT }));
+    expect(res.status).toBe(504);
+  });
+  it('исполнитель и срок сужаются до имени и формулировки, если модель процитировала целую фразу', () => {
+    const text = 'Аня: Борис, проверишь форму на мобильных и поправишь вёрстку до среды? Борис: Да.';
+    const res = toResult(text, '2026-12-21', {
+      summary: [],
+      tasks: [
+        {
+          title: 'Проверить форму',
+          assignee: 'Борис',
+          assigneeQuote: 'Борис, проверишь форму на мобильных',
+          due: 'до среды',
+          dueQuote: 'поправишь вёрстку до среды',
+          dueResolution: { kind: 'weekday', weekday: 3, week: 'this_or_next' },
+          sourceQuote: 'Борис, проверишь форму на мобильных и поправишь вёрстку до среды',
+        },
+      ],
+    });
+    const task = res.tasks[0]!;
+    const slice = (r: SpanRef) => (r && isTextSpan(r) ? text.slice(r.start, r.end) : r);
+    expect(slice(task.assigneeSpan)).toBe('Борис');
+    expect(slice(task.dueSpan)).toBe('до среды');
+    expect(task.dueDate).toBe('2026-12-23');
   });
 });

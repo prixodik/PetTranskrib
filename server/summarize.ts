@@ -6,13 +6,15 @@ import {
   type ApiError,
   type ErrorCode,
   type ModelOutput,
+  type SpanRef,
   type SummarizeResult,
+  type TextSpan,
 } from '../shared/schema.js';
 import type { ServerConfig } from './config.js';
 import type { CounterStore } from './limits/counterStore.js';
 import { checkDailyBudget, checkRateLimit, clientIp } from './limits/rateLimit.js';
 import { LlmError, type LlmProvider } from './llm/types.js';
-import { locateQuote, normalize } from './quotes.js';
+import { locateQuote, normalize, type Normalized } from './quotes.js';
 
 export interface HandlerDeps {
   config: ServerConfig;
@@ -108,12 +110,15 @@ export function createSummarizeHandler(deps: HandlerDeps) {
     // 4. Модель.
     let output: ModelOutput;
     const started = now();
+    const signal = AbortSignal.timeout(deps.providerTimeoutMs ?? deps.provider.timeoutMs ?? 55_000);
     try {
-      output = await deps.provider.summarize(
-        { text, conversationDate },
-        AbortSignal.timeout(deps.providerTimeoutMs ?? 55_000),
-      );
+      output = await deps.provider.summarize({ text, conversationDate }, signal);
     } catch (error) {
+      // Провайдер мог отклонить промис самой причиной отмены, а не LlmError: это тоже таймаут.
+      if (!(error instanceof LlmError) && signal.aborted) {
+        log('llm_error', { provider: deps.provider.name, code: 'timeout' });
+        return errorResponse('timeout');
+      }
       if (error instanceof LlmError) {
         log('llm_error', { provider: deps.provider.name, code: error.code, detail: error.detail });
         return errorResponse(error.code);
@@ -132,6 +137,23 @@ export function createSummarizeHandler(deps: HandlerDeps) {
       headers: { 'cache-control': 'no-store' },
     });
   };
+}
+
+/**
+ * Фрагмент исполнителя или срока. Модель иногда цитирует целую фразу («Борис, проверишь форму…»),
+ * а подсветить нужно только имя или формулировку срока: если она есть внутри цитаты, сужаем до неё.
+ */
+function locateRole(
+  text: string,
+  quote: string | null,
+  value: string,
+  near: TextSpan | undefined,
+  norm: Normalized,
+): SpanRef {
+  const wide = locateQuote(text, quote ?? value, { near }, norm);
+  if (!isTextSpan(wide)) return quote ? locateRole(text, null, value, near, norm) : wide;
+  const narrow = locateQuote(text, value, { near: wide }, norm);
+  return isTextSpan(narrow) && narrow.start >= wide.start && narrow.end <= wide.end ? narrow : wide;
 }
 
 /** Привязывает цитаты модели к позициям в тексте и считает календарные даты. */
@@ -159,8 +181,8 @@ export function toResult(
           due,
           dueDate: due ? resolveDueDate(task.dueResolution, conversationDate) : null,
           source,
-          assigneeSpan: assignee ? locateQuote(text, task.assigneeQuote ?? assignee, { near }, norm) : null,
-          dueSpan: due ? locateQuote(text, task.dueQuote ?? due, { near }, norm) : null,
+          assigneeSpan: assignee ? locateRole(text, task.assigneeQuote, assignee, near, norm) : null,
+          dueSpan: due ? locateRole(text, task.dueQuote, due, near, norm) : null,
         };
       }),
   };

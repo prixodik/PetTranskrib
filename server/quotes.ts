@@ -6,7 +6,7 @@ import type { SpanRef, TextSpan } from '../shared/schema.js';
  * с картой позиций обратно в исходный текст. Позиции считает код, а не модель.
  */
 
-interface Normalized {
+export interface Normalized {
   text: string;
   /** map[i] = позиция в исходном тексте символа нормализованной строки с индексом i */
   map: number[];

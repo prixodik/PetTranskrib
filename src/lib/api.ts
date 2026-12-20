@@ -1,8 +1,11 @@
 import { ERROR_MESSAGES, rateLimitedMessage } from '../../shared/messages';
 import { ApiError, SummarizeResult, type ErrorCode, type SummarizeRequest } from '../../shared/schema';
 
-/** Клиентский таймаут чуть больше серверного (maxDuration 60 с). */
-export const CLIENT_TIMEOUT_MS = 65_000;
+/**
+ * Клиентский таймаут чуть больше серверного (maxDuration 60 с).
+ * В разработке на запрос отвечает подагент через agent-bridge (до 150 с), поэтому ждём дольше.
+ */
+export const CLIENT_TIMEOUT_MS = import.meta.env.DEV ? 180_000 : 65_000;
 
 export type ClientErrorCode = ErrorCode | 'network' | 'client_timeout';
 

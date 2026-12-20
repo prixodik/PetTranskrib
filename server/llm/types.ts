@@ -9,6 +9,8 @@ export interface SummarizeInput {
 /** Граница «наш сервер ↔ языковая модель». Обработчик знает только этот интерфейс. */
 export interface LlmProvider {
   readonly name: string;
+  /** Свой предел ожидания (agent-bridge ждёт подагента дольше, чем API). */
+  readonly timeoutMs?: number;
   summarize(input: SummarizeInput, signal?: AbortSignal): Promise<ModelOutput>;
 }
 

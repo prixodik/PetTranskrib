@@ -31,12 +31,13 @@ const BridgeResponseFile = z.union([z.object({ output: z.unknown() }), z.object(
 
 export function createAgentBridgeProvider(options: AgentBridgeOptions = {}): LlmProvider {
   const dir = path.resolve(options.dir ?? process.env.LLM_BRIDGE_DIR ?? '.llm-bridge');
-  const timeoutMs = options.timeoutMs ?? Number(process.env.LLM_BRIDGE_TIMEOUT_MS ?? 120_000);
+  const timeoutMs = options.timeoutMs ?? Number(process.env.LLM_BRIDGE_TIMEOUT_MS ?? 150_000);
   const pollMs = options.pollMs ?? 500;
   const responseSchema = z.toJSONSchema(ModelOutput);
 
   return {
     name: 'agent-bridge',
+    timeoutMs,
     async summarize(input: SummarizeInput, signal?: AbortSignal) {
       const id = `${new Date().toISOString().replace(/[:.]/g, '-')}_${randomUUID().slice(0, 8)}`;
       const requestsDir = path.join(dir, 'requests');
