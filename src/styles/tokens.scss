@@ -1,0 +1,84 @@
+// Дизайн-токены. Значения временные (из прототипа), финальный визуальный стиль ещё утверждается:
+// компоненты используют только эти переменные, поэтому смена стиля правит один файл.
+:root {
+  --font-sans: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-bg: #f6f5f2;
+  --color-surface: #fff;
+  --color-surface-muted: #faf9f7;
+  --color-text: #16181d;
+  --color-text-secondary: #50545c;
+  --color-text-muted: #6a6e76; // 4.69:1 на фоне, 5.12:1 на белом
+  --color-border: #e4e1da;
+  --color-border-soft: #eceae4;
+  --color-border-strong: #8d8a83; // рамки полей ввода: ≥3:1 (WCAG 1.4.11)
+  --color-accent: #4b44c6;
+  --color-accent-hover: #352fa0;
+  --color-accent-soft: #eeedfd;
+  --color-primary: #16181d;
+  --color-on-primary: #fff;
+  --color-focus: #4b44c6;
+
+  --color-mark-quote: #d9d5ff;
+  --color-mark-quote-text: #16181d;
+  --color-mark-assignee: #bdebd3;
+  --color-mark-assignee-text: #0f4b33;
+  --color-mark-due: #ffd9b8;
+  --color-mark-due-text: #7a3306;
+
+  --color-chip-due-bg: #fff0e6;
+  --color-chip-due-text: #94400f;
+  --color-chip-miss-bg: #fff4e5;
+  --color-chip-miss-text: #7a3e06;
+  --color-danger-bg: #fcebe9;
+  --color-danger-text: #9a2018;
+  --color-success-bg: #e3f4ec;
+  --color-success-text: #1d6b4b;
+  --color-backdrop: rgb(22 24 29 / 32%);
+
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 17px;
+  --text-xl: 21px;
+  --text-display: clamp(30px, 5vw, 44px);
+  --text-title: clamp(28px, 4.4vw, 40px);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1px 2px rgb(22 24 29 / 4%), 0 12px 32px -12px rgb(22 24 29 / 12%);
+  --shadow-lift: 0 2px 4px rgb(22 24 29 / 6%), 0 18px 40px -14px rgb(22 24 29 / 22%);
+  --shadow-dialog: 0 24px 80px -20px rgb(22 24 29 / 35%);
+
+  --width-page: 920px;
+  --width-form: 880px;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-pop: cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 450ms;
+  --stagger: 90ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+    --stagger: 0ms;
+  }
+}

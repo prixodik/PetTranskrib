@@ -2,6 +2,8 @@ export default {
   plugins: ['./tools/stylelint/bem-class-pattern.js'],
   extends: ['stylelint-config-standard-scss', 'stylelint-config-recommended-vue/scss'],
   rules: {
+    // Группы токенов разделены пустыми строками ради читаемости.
+    'custom-property-empty-line-before': null,
     // Проверку классов делает локальное правило с поддержкой вложенности SCSS.
     'selector-class-pattern': null,
     'protocolist/bem-class-pattern': true,
@@ -13,7 +15,9 @@ export default {
   overrides: [
     {
       files: ['src/styles/**/*.scss'],
-      rules: { 'selector-max-type': null },
+      rules: {
+        'selector-max-type': null,
+      },
     },
   ],
 };
