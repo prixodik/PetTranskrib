@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import {
   PhArrowCounterClockwise,
+  PhArrowUpRight,
   PhCalendarDots,
   PhChatsCircle,
-  PhFileText,
   PhPencilSimple,
   PhTextAlignLeft,
   PhUsersThree,
@@ -109,16 +109,21 @@ async function copyGroup(group: TaskGroup) {
       <AppSticker kind="badge" class="result__sticker" />
       <ul class="summary">
         <li v-for="(point, i) in result.summary" :key="i" class="summary__item">
-          <p class="summary__text">{{ point.text }}</p>
-          <AppButton
+          {{ point.text
+          }}<button
             v-if="point.source"
-            variant="source"
-            :class="['summary__source', { 'summary__source--miss': !isTextSpan(point.source) }]"
-            :icon="PhFileText"
+            type="button"
+            :class="['summary__link', { 'summary__link--miss': !isTextSpan(point.source) }]"
+            :aria-label="
+              isTextSpan(point.source)
+                ? `Открыть в тексте: ${point.text}`
+                : `Цитата не найдена дословно, открыть полный текст: ${point.text}`
+            "
+            :title="isTextSpan(point.source) ? 'Открыть в тексте' : 'Цитата не найдена дословно'"
             @click="openSource({ label: point.text, quote: point.source })"
           >
-            {{ isTextSpan(point.source) ? 'Открыть в тексте' : 'Цитата не найдена' }}
-          </AppButton>
+            <PhArrowUpRight weight="bold" :size="14" aria-hidden="true" />
+          </button>
         </li>
       </ul>
     </section>
@@ -278,21 +283,47 @@ async function copyGroup(group: TaskGroup) {
 
 .summary {
   display: grid;
-  gap: 18px;
+  gap: 14px;
   max-width: 780px;
   margin: 0;
   padding: 0;
   list-style: none;
 
-  &__text {
-    margin: 0 0 10px;
+  &__item {
     color: var(--color-text-secondary);
     font-size: 19px;
     line-height: 1.65;
+    text-wrap: pretty;
   }
 
-  &__source--miss {
-    border-style: dashed;
+  &__link {
+    display: inline-grid;
+    width: 24px;
+    height: 24px;
+    margin-left: 8px;
+    padding: 0;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-hard-sm);
+    color: var(--color-ink);
+    vertical-align: 1px;
+    cursor: pointer;
+    place-items: center;
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+
+    &:hover {
+      background: var(--color-mark-quote);
+      transform: translateY(-1px);
+    }
+
+    &--miss {
+      border-style: dashed;
+      box-shadow: none;
+      color: var(--color-text-muted);
+    }
   }
 }
 </style>

@@ -23,7 +23,14 @@ const text = defineModel<string>('text', { required: true });
 const date = defineModel<string>('date', { required: true });
 const emit = defineEmits<{ submit: [] }>();
 
-const ids = { text: useId(), date: useId(), counter: useId(), hint: useId(), note: useId() };
+const ids = {
+  text: useId(),
+  date: useId(),
+  counter: useId(),
+  hint: useId(),
+  note: useId(),
+  dateHint: useId(),
+};
 const fileInput = ref<HTMLInputElement | null>(null);
 const textarea = ref<HTMLTextAreaElement | null>(null);
 const confirmOpen = ref(false);
@@ -126,9 +133,27 @@ function onDrop(e: DragEvent) {
         @drop="onDrop"
         @animationend="shake = false"
       >
-        <label :for="ids.text" class="form__label">
-          <PhQuotes class="form__label-icon" weight="duotone" aria-hidden="true" />Расшифровка разговора
-        </label>
+        <div class="form__field-head">
+          <label :for="ids.text" class="form__label">
+            <PhQuotes class="form__label-icon" weight="duotone" aria-hidden="true" />Расшифровка разговора
+          </label>
+          <div class="form__tools">
+            <AppButton variant="ghost" :icon="PhUploadSimple" :disabled="busy" @click="fileInput?.click()">
+              Загрузить .txt, .vtt
+            </AppButton>
+            <AppButton variant="ghost" :icon="PhClipboardText" :disabled="busy" @click="insertExample">
+              Вставить пример
+            </AppButton>
+            <input
+              ref="fileInput"
+              class="form__file"
+              type="file"
+              :accept="ACCEPT_ATTR"
+              tabindex="-1"
+              @change="onFileChange"
+            />
+          </div>
+        </div>
         <textarea
           :id="ids.text"
           ref="textarea"
@@ -139,36 +164,31 @@ function onDrop(e: DragEvent) {
           :aria-describedby="`${ids.counter} ${ids.hint} ${ids.note}`"
           :disabled="busy"
         />
+        <div class="form__field-foot">
+          <span class="form__drag-hint">Файл можно перетащить прямо в поле</span>
+          <span :id="ids.counter" :class="['form__counter', { 'form__counter--over': overLimit }]">
+            <span class="form__sr">Символов: </span>{{ counterLabel }}
+          </span>
+        </div>
         <div v-if="dragging" class="form__drop" aria-hidden="true">Отпустите, чтобы загрузить</div>
       </div>
 
       <div class="form__panel">
-        <div class="form__tools">
-          <AppButton variant="on-ink" :icon="PhUploadSimple" :disabled="busy" @click="fileInput?.click()">
-            Загрузить .txt, .vtt
-          </AppButton>
-          <AppButton variant="on-ink" :icon="PhClipboardText" :disabled="busy" @click="insertExample">
-            Вставить пример
-          </AppButton>
+        <div class="form__date">
+          <label :for="ids.date" class="form__date-label">
+            <PhCalendarBlank class="form__date-icon" weight="duotone" aria-hidden="true" />
+            Дата разговора <span class="form__optional">· необязательно</span>
+          </label>
           <input
-            ref="fileInput"
-            class="form__file"
-            type="file"
-            :accept="ACCEPT_ATTR"
-            tabindex="-1"
-            @change="onFileChange"
+            :id="ids.date"
+            v-model="date"
+            class="form__date-input"
+            type="date"
+            :aria-describedby="ids.dateHint"
+            :disabled="busy"
           />
+          <p :id="ids.dateHint" class="form__date-hint">С ней «до среды» превратится в календарную дату</p>
         </div>
-        <span class="form__divider" aria-hidden="true" />
-        <label :for="ids.date" class="form__date">
-          <PhCalendarBlank class="form__date-icon" weight="duotone" aria-hidden="true" />
-          Дата разговора
-          <span class="form__optional">(необязательно)</span>
-          <input :id="ids.date" v-model="date" class="form__date-input" type="date" :disabled="busy" />
-        </label>
-        <span :id="ids.counter" :class="['form__counter', { 'form__counter--over': overLimit }]">
-          <span class="form__sr">Символов: </span>{{ counterLabel }}
-        </span>
         <AppButton variant="accent" go type="submit" class="form__submit" :disabled="submitDisabled">
           {{ submitLabel }}
         </AppButton>
@@ -278,11 +298,31 @@ function onDrop(e: DragEvent) {
     }
   }
 
+  &__field-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-3);
+  }
+
   &__label {
     display: flex;
     gap: var(--space-2);
     align-items: center;
-    margin-bottom: var(--space-3);
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  &__field-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-2) var(--space-1) 0;
     color: var(--color-text-muted);
     font-size: var(--text-xs);
   }
@@ -339,9 +379,10 @@ function onDrop(e: DragEvent) {
   &__panel {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
+    gap: var(--space-4) var(--space-6);
     align-items: center;
-    padding: 18px 28px;
+    justify-content: space-between;
+    padding: var(--space-5) clamp(20px, 3vw, 40px);
     border-radius: 0 0 var(--radius-lg) var(--radius-lg);
     background: var(--color-ink);
     color: var(--color-text-on-ink);
@@ -350,26 +391,26 @@ function onDrop(e: DragEvent) {
   &__tools {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
+    gap: var(--space-2);
   }
 
   &__file {
     display: none;
   }
 
-  &__divider {
-    width: 1px;
-    height: 24px;
-    margin: 0 6px;
-    background: rgb(255 255 255 / 20%);
+  &__date {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-2) var(--space-4);
+    align-items: center;
   }
 
-  &__date {
+  &__date-label {
     display: inline-flex;
-    flex-wrap: wrap;
     gap: var(--space-2);
     align-items: center;
     font-size: var(--text-sm);
+    font-weight: 500;
   }
 
   &__date-icon {
@@ -380,10 +421,12 @@ function onDrop(e: DragEvent) {
 
   &__optional {
     color: var(--color-text-on-ink-muted);
+    font-weight: 400;
   }
 
   &__date-input {
-    min-height: 40px;
+    justify-self: start;
+    min-height: 44px;
     padding: 0 var(--space-3);
     border: 1.5px solid var(--color-border-on-ink);
     border-radius: var(--radius-sm);
@@ -392,14 +435,24 @@ function onDrop(e: DragEvent) {
     color-scheme: dark;
   }
 
-  &__counter {
-    margin-left: auto;
+  &__date-hint {
+    grid-column: 1 / -1;
+    margin: 0;
     color: var(--color-text-on-ink-muted);
     font-size: var(--text-xs);
+  }
+
+  &__submit {
+    min-height: 56px;
+    padding-left: 28px;
+    font-size: var(--text-lg);
+  }
+
+  &__counter {
     white-space: nowrap;
 
     &--over {
-      color: var(--color-mandarin);
+      color: var(--color-danger);
       font-weight: 600;
     }
   }
@@ -428,22 +481,29 @@ function onDrop(e: DragEvent) {
     }
   }
 
-  @media (width <= 720px) {
+  @media (width <= 900px) {
     &__panel {
-      padding: var(--space-4);
-    }
-
-    &__divider {
-      display: none;
-    }
-
-    &__counter {
-      margin-left: 0;
+      flex-direction: column;
+      align-items: stretch;
     }
 
     &__submit {
       width: 100%;
       justify-content: space-between;
+    }
+  }
+
+  @media (width <= 720px) {
+    &__panel {
+      padding: var(--space-4);
+    }
+
+    &__date {
+      grid-template-columns: 1fr;
+    }
+
+    &__drag-hint {
+      display: none;
     }
   }
 }

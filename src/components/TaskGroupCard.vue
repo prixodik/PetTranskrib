@@ -90,15 +90,16 @@ const emit = defineEmits<{ copy: []; open: [task: Task]; toggle: [task: Task] }>
 
   &__name {
     margin: 0;
-    font-family: var(--font-display);
-    font-size: 22px;
+    color: var(--color-text-secondary);
+    font-family: var(--font-sans);
+    font-size: var(--text-lg);
     font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
+    letter-spacing: 0;
+    line-height: 1.3;
   }
 
   &__count {
-    margin: 4px 0 0;
+    margin: 2px 0 0;
     color: var(--color-text-muted);
     font-size: var(--text-xs);
   }
