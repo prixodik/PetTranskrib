@@ -88,26 +88,6 @@ SourceDialog      позиции цитат           календарных д�
 - Перед вызовом модели текст проходит дешёвую проверку «похоже на разговор» (больше 5 слов, разные слова, буквы, гласные). Это эвристика: она отсекает «ываа» и набор символов и не тратит на них запросы, но связный текст, который не является разговором, пропустит.
 - Нет истории обработок и аккаунтов, результат живёт до перезагрузки страницы.
 
-## Лимит расходов ключа в Anthropic
-
-Ключ лучше создать в отдельном Workspace и поставить ему месячный лимит расходов:
-Claude Console → [Workspaces](https://platform.claude.com/settings/workspaces) → нужный Workspace →
-**Spend limits** → **Change limit**. Лимит Workspace может быть только ниже лимита организации, а для
-Workspace по умолчанию его поставить нельзя. Там же можно включить email-уведомление о расходах, а на странице
-[Rate limits](https://platform.claude.com/usage/limits) ограничить частоту запросов для Workspace.
-Источник: [Creating and managing Workspaces](https://support.claude.com/en/articles/9796807-creating-and-managing-workspaces).
-
-## Деплой на Vercel
-
-1. Импортировать репозиторий в Vercel: настройки сборки берутся из `vercel.json`
-   (`npm run build`, каталог `dist`, функция `api/summarize.ts` с `maxDuration: 60`).
-2. Project → Settings → **Environment Variables**: добавить `ANTHROPIC_API_KEY` для Production и Preview
-   (остальные переменные по желанию). Ключ хранится только в настройках Vercel: в клиентский код он не попадает
-   (проверено поиском по собранному `dist/`), в логи не пишется. Пока ключа нет, API отвечает «Сервис временно
-   настроен неправильно», а суточный бюджет не списывается.
-3. Переменные применяются только к новым деплоям, поэтому после изменения нужен Redeploy
-   ([документация Vercel](https://vercel.com/docs/environment-variables/managing-environment-variables)).
-
 ## Что улучшить
 
 - Общее хранилище для лимитов (Redis или аналог) вместо памяти.
