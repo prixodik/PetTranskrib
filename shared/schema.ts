@@ -115,6 +115,7 @@ export const ERROR_CODES = [
   'rate_limited',
   'budget_exhausted',
   'llm_bad_response',
+  'llm_truncated',
   'llm_refused',
   'llm_unavailable',
   'timeout',

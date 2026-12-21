@@ -68,7 +68,8 @@ export function useSummarizer({
           ? err
           : new SummarizeError('internal_error', messageFor('internal_error', null));
       error.value = { code: e.code, message: e.message };
-      if (e.retryAfterSec) startRetryCountdown(e.retryAfterSec);
+      // Отсчёт нужен только для ограничения частоты; у budget_exhausted время до конца суток не для кнопки.
+      if (e.code === 'rate_limited' && e.retryAfterSec) startRetryCountdown(e.retryAfterSec);
       screen.value = 'form';
     }
   }

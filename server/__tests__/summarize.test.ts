@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { readConfig } from '../config.js';
 import { MemoryCounterStore } from '../limits/counterStore.js';
 import { createFakeProvider, FAKE_MARKERS } from '../llm/fake.js';
-import type { LlmProvider } from '../llm/types.js';
+import { LlmError, type LlmProvider } from '../llm/types.js';
 import { createSummarizeHandler, toResult } from '../summarize.js';
 import { isTextSpan, SummarizeResult, type ModelOutput, type SpanRef } from '../../shared/schema.js';
 
@@ -111,6 +111,20 @@ describe('POST /api/summarize', () => {
     const body = await res.json();
     expect(body.error.code).toBe(code);
     expect(body.error.message).not.toMatch(/fake|anthropic|stack/i);
+  });
+
+  it('оборванный ответ модели даёт 502 llm_truncated с понятным сообщением', async () => {
+    const provider: LlmProvider = {
+      name: 'spy',
+      summarize: vi.fn().mockRejectedValue(new LlmError('llm_truncated', 'output truncated at max_tokens')),
+    };
+    const { handle } = setup({}, provider);
+    const res = await handle(post({ text: TASK_TEXT }));
+    expect(res.status).toBe(502);
+    const body = await res.json();
+    expect(body.error.code).toBe('llm_truncated');
+    expect(body.error.message).toContain('Разговор слишком большой');
+    expect(body.error.message).not.toMatch(/max_tokens|anthropic/i);
   });
 
   it.each([

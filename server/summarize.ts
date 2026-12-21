@@ -38,6 +38,7 @@ const STATUS: Record<ErrorCode, number> = {
   rate_limited: 429,
   budget_exhausted: 503,
   llm_bad_response: 502,
+  llm_truncated: 502,
   llm_refused: 422,
   llm_unavailable: 503,
   timeout: 504,

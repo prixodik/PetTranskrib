@@ -47,7 +47,7 @@ export function createAnthropicProvider(options: AnthropicProviderOptions): LlmP
 
       if (message.stop_reason === 'refusal') throw new LlmError('llm_refused', 'model refused');
       if (message.stop_reason === 'max_tokens')
-        throw new LlmError('llm_bad_response', 'output truncated at max_tokens');
+        throw new LlmError('llm_truncated', 'output truncated at max_tokens');
       const parsed = ModelOutput.safeParse(message.parsed_output);
       if (!parsed.success) throw new LlmError('llm_bad_response', 'parsed_output missing or invalid');
       return parsed.data;

@@ -125,7 +125,7 @@ describe('anthropic', () => {
     const params = parse.mock.calls[0]?.[0];
     expect(params).toMatchObject({
       model: 'claude-haiku-5-5',
-      max_tokens: 2000,
+      max_tokens: 8000,
       thinking: { type: 'disabled' },
       output_config: { effort: 'low' },
     });
@@ -147,7 +147,7 @@ describe('anthropic', () => {
   it('отказ, обрыв и пустой разбор', async () => {
     for (const [result, code] of [
       [{ stop_reason: 'refusal', parsed_output: null }, 'llm_refused'],
-      [{ stop_reason: 'max_tokens', parsed_output: null }, 'llm_bad_response'],
+      [{ stop_reason: 'max_tokens', parsed_output: null }, 'llm_truncated'],
       [{ stop_reason: 'end_turn', parsed_output: null }, 'llm_bad_response'],
     ] as const) {
       const { client } = clientReturning(result);

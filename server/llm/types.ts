@@ -15,7 +15,7 @@ export interface LlmProvider {
 }
 
 export type LlmErrorCode =
-  'timeout' | 'llm_unavailable' | 'llm_bad_response' | 'llm_refused' | 'config_error';
+  'timeout' | 'llm_unavailable' | 'llm_bad_response' | 'llm_truncated' | 'llm_refused' | 'config_error';
 
 /** Типизированная ошибка провайдера. `detail` пишется только в лог сервера, клиенту не уходит. */
 export class LlmError extends Error {

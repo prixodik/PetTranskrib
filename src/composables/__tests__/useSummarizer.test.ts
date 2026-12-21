@@ -125,6 +125,18 @@ describe('useSummarizer', () => {
     expect(s.retryWaitSec.value).toBe(0);
   });
 
+  it('суточный лимит: отсчёт не запускается, повтор не блокируется', async () => {
+    const request = vi
+      .fn()
+      .mockRejectedValueOnce(new SummarizeError('budget_exhausted', 'Лимит исчерпан', 43210));
+    const { s } = setup(request);
+    s.setText(VALID);
+    s.submit();
+    await flush();
+    expect(s.error.value?.code).toBe('budget_exhausted');
+    expect(s.retryWaitSec.value).toBe(0);
+  });
+
   it('неизвестное исключение превращается в общую ошибку', async () => {
     const { s } = setup(vi.fn().mockRejectedValue(new Error('boom')));
     s.setText(VALID);

@@ -13,6 +13,7 @@ const TITLES: Partial<Record<SummarizerError['code'], string>> = {
   rate_limited: 'Слишком много запросов подряд',
   budget_exhausted: 'Лимит на сегодня исчерпан',
   too_long: 'Текст слишком длинный',
+  llm_truncated: 'Разговор слишком большой',
   network: 'Сервис не ответил',
   client_timeout: 'Сервис не ответил',
   timeout: 'Сервис не ответил',
@@ -20,7 +21,7 @@ const TITLES: Partial<Record<SummarizerError['code'], string>> = {
 const title = computed(() => (props.error && TITLES[props.error.code]) || 'Не получилось обработать текст');
 // Повтор бессмысленен, если сервер не примет тот же текст или лимит суток исчерпан.
 const canRetry = computed(
-  () => !!props.error && !['budget_exhausted', 'too_long', 'empty_text'].includes(props.error.code),
+  () => !!props.error && !['budget_exhausted', 'too_long', 'empty_text', 'llm_truncated'].includes(props.error.code),
 );
 const open = computed({
   get: () => props.error !== null,
